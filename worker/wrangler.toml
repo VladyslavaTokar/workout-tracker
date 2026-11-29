@@ -1,0 +1,7 @@
+name = "notion-website"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+[vars]
+# The "Workout log" database in Notion (not a secret: it is useless without the integration key)
+DATABASE_ID = "427a46122a1781a08a83db5fd59d2431"

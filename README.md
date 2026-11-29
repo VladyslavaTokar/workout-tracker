@@ -8,4 +8,18 @@ A one-file monthly workout calendar (HTML/CSS/JS, no dependencies) made to be em
 
 **Live:** https://vladyslavatokar.github.io/workout-tracker/ — paste into Notion with `/embed`.
 
-Progress is saved in the browser (`localStorage`), per device.
+## Sync with a Notion database
+
+Without a passcode the tracker saves in the browser only (per device).
+With one, every workout is a row in a Notion database, so all devices see the same data:
+
+```
+tracker page  →  Cloudflare Worker (worker/)  →  Notion API  →  "Workout log" database
+```
+
+- The Worker holds the Notion key as a secret, so it never appears in this public repo.
+- The embed link carries a passcode: `…/workout-tracker/#key=<passcode>` (keep that link private).
+- The tracker keeps a local copy, works offline and sends queued changes when back online.
+- Rows added directly in Notion show up in the tracker too.
+
+Worker secrets: `NOTION_TOKEN`, `PASSCODE` (`wrangler secret put …`). Deploy: `cd worker && npx wrangler deploy`.
