@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workout Tracker</title>
+<style>
+  :root{
+    --bg:#ffffff; --surface:#f7f7f5; --hover:#efefed; --border:#e9e9e7;
+    --text:#37352f; --muted:#787774; --accent:#2383e2; --today:#eb5757;
+    --shadow:0 12px 40px rgba(15,15,15,.18);
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#191919; --surface:#202020; --hover:#2a2a2a; --border:#2f2f2f;
+      --text:#e6e6e5; --muted:#9b9a97; --accent:#529cca; --today:#ff7369;
+      --shadow:0 12px 40px rgba(0,0,0,.6); color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#191919; --surface:#202020; --hover:#2a2a2a; --border:#2f2f2f;
+    --text:#e6e6e5; --muted:#9b9a97; --accent:#529cca; --today:#ff7369;
+    --shadow:0 12px 40px rgba(0,0,0,.6); color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font:14px/1.45 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer;background:none;border:0;padding:0}
+  .wrap{max-width:980px;margin:0 auto;padding:20px 16px 16px}
+
+  /* header */
+  .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  h1{font-size:22px;margin:0;font-weight:700;outline:none;border-radius:4px;padding:2px 4px;margin-left:-4px}
+  h1:hover{background:var(--hover)} h1:focus{background:var(--hover)}
+  .spacer{flex:1}
+  .nav{display:flex;align-items:center;gap:4px}
+  .month{font-weight:600;min-width:132px;text-align:center}
+  .btn{border:1px solid var(--border);border-radius:6px;padding:4px 10px;background:var(--bg)}
+  .btn:hover{background:var(--hover)}
+  .icon{width:28px;height:28px;border-radius:6px;display:grid;place-items:center;font-size:16px;color:var(--muted)}
+  .icon:hover{background:var(--hover);color:var(--text)}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+  .stat b{display:block;font-size:20px;line-height:1.2}
+  .stat span{color:var(--muted);font-size:12px}
+  .breakdown{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 14px}
+
+  /* calendar */
+  .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--border);border-left:1px solid var(--border);border-radius:8px;overflow:hidden}
+  .dow{padding:6px 8px;font-size:12px;color:var(--muted);border-right:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--surface)}
+  .day{min-height:96px;text-align:left;display:flex;flex-direction:column;gap:3px;padding:6px;
+    border-right:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--bg);min-width:0}
+  .day:hover{background:var(--hover)}
+  .day.other{background:var(--surface)} .day.other .num{opacity:.45}
+  .num{font-size:12px;color:var(--muted);align-self:flex-end;min-width:22px;height:22px;display:grid;place-items:center;border-radius:11px;padding:0 5px}
+  .day.today .num{background:var(--today);color:#fff;font-weight:600}
+  .day.has{box-shadow:inset 3px 0 0 var(--accent)}
+  .chips{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .chip{--c:#787774;display:inline-flex;align-items:center;gap:4px;max-width:100%;
+    font-size:12px;padding:1px 6px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    background:color-mix(in srgb,var(--c) 18%,transparent);color:color-mix(in srgb,var(--c) 85%,var(--text))}
+  .more{font-size:11px;color:var(--muted);padding-left:2px}
+
+  /* footer */
+  .foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:12px}
+  .foot .btn{font-size:12px;padding:3px 8px}
+  .warn{color:var(--today)}
+
+  /* dialog */
+  .overlay{position:fixed;inset:0;background:rgba(15,15,15,.45);display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px;z-index:10}
+  .overlay[hidden]{display:none}
+  .sheet{background:var(--bg);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);width:100%;max-width:460px;max-height:88vh;overflow:auto;padding:16px}
+  .sheet header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .sheet h2{font-size:17px;margin:0;flex:1}
+  .sheet h3{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:16px 0 8px}
+  .empty{color:var(--muted);font-size:13px;padding:6px 0}
+  .entry{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)}
+  .entry .chip{flex:none}
+  .entry input{flex:1;min-width:0;border:1px solid transparent;border-radius:5px;padding:4px 6px;background:transparent}
+  .entry input:hover{border-color:var(--border)} .entry input:focus{border-color:var(--accent);outline:none}
+  .acts{display:flex;flex-wrap:wrap;gap:6px}
+  .act{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:13px}
+  .act:hover{background:var(--hover)}
+  .act small{color:var(--muted)}
+  .custom{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .custom input,.custom select{border:1px solid var(--border);border-radius:6px;padding:4px 8px;background:var(--bg)}
+  .custom .e{width:52px;text-align:center}
+  .custom .n{flex:1;min-width:120px}
+
+  @media (max-width:640px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .day{min-height:58px;padding:4px}
+    .chips{flex-direction:row;flex-wrap:wrap;gap:2px}
+    .chip{padding:0 3px;font-size:11px}
+    .chip .t{display:none}
+    .month{min-width:110px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1 id="title" contenteditable="true" spellcheck="false">🏋️ Workout tracker</h1>
+    <div class="spacer"></div>
+    <div class="nav">
+      <button class="icon" id="prev" aria-label="Previous month">‹</button>
+      <div class="month" id="month"></div>
+      <button class="icon" id="next" aria-label="Next month">›</button>
+      <button class="btn" id="todayBtn">Today</button>
+      <button class="icon" id="themeBtn" title="Theme: auto" aria-label="Toggle theme">◐</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="sDays">0</b><span>active days this month</span></div>
+    <div class="stat"><b id="sSessions">0</b><span>sessions this month</span></div>
+    <div class="stat"><b id="sStreak">0</b><span>current streak (days)</span></div>
+    <div class="stat"><b id="sBest">0</b><span>best streak this month</span></div>
+  </div>
+  <div class="breakdown" id="breakdown"></div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="foot">
+    <span id="status"></span>
+    <div class="spacer"></div>
+    <button class="btn" id="exportBtn">Export JSON</button>
+    <button class="btn" id="importBtn">Import JSON</button>
+    <input type="file" id="importFile" accept="application/json" hidden>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <header>
+      <h2 id="dTitle"></h2>
+      <button class="icon" id="dClose" aria-label="Close">✕</button>
+    </header>
+    <div id="dEntries"></div>
+    <h3>Add workout — one click</h3>
+    <div class="acts" id="dActs"></div>
+    <form class="custom" id="customForm">
+      <input class="e" id="cEmoji" value="⭐" maxlength="4" aria-label="Emoji">
+      <input class="n" id="cName" placeholder="New activity, e.g. Boxing" required>
+      <select id="cColor" aria-label="Color"></select>
+      <button class="btn" type="submit">+ Add type</button>
+    </form>
+  </div>
+</div>
+
+<script>
+(() => {
+  const KEY = 'workout-tracker-v1';
+  const COLORS = {gray:'#787774',brown:'#9f6b53',orange:'#d9730d',yellow:'#cb912f',green:'#448361',blue:'#337ea9',purple:'#9065b0',pink:'#c14c8a',red:'#d44c47'};
+  const DEFAULT_ACTS = [
+    {id:'walk',    emoji:'🚶', name:'Treadmill walk', note:'5 km',      color:'green'},
+    {id:'run',     emoji:'🏃', name:'Run',            note:'5 km',      color:'orange'},
+    {id:'pilates', emoji:'🤸', name:'Pilates',        note:'45 min',    color:'purple'},
+    {id:'yoga',    emoji:'🧘', name:'Yoga',           note:'30 min',    color:'pink'},
+    {id:'gym',     emoji:'🏋️', name:'Strength',       note:'Full body', color:'red'},
+    {id:'bike',    emoji:'🚴', name:'Cycling',        note:'30 min',    color:'blue'},
+    {id:'stretch', emoji:'🙆', name:'Stretching',     note:'15 min',    color:'yellow'},
+    {id:'rest',    emoji:'😴', name:'Rest day',       note:'',          color:'gray'},
+  ];
+
+  // ---------- storage ----------
+  let storageOk = true, lastSaved = null;
+  function load(){
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) return normalize(JSON.parse(raw));
+    } catch(e){ storageOk = false; }
+    return normalize({});
+  }
+  function normalize(s){
+    return {
+      v:1,
+      title: typeof s.title === 'string' ? s.title : '🏋️ Workout tracker',
+      theme: ['auto','light','dark'].includes(s.theme) ? s.theme : 'auto',
+      activities: Array.isArray(s.activities) && s.activities.length ? s.activities : DEFAULT_ACTS.slice(),
+      entries: s.entries && typeof s.entries === 'object' ? s.entries : {},
+    };
+  }
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(state)); storageOk = true; lastSaved = new Date(); }
+    catch(e){ storageOk = false; }
+    renderStatus();
+  }
+  let state = load();
+
+  // ---------- helpers ----------
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2,'0');
+  const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const actOf = id => state.activities.find(a => a.id === id) || {emoji:'❔',name:'Unknown',color:'gray'};
+  const uid = () => Math.random().toString(36).slice(2,9);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const chip = (e, withText=true) => {
+    const a = actOf(e.act);
+    const label = e.note ? e.note : a.name;
+    return `<span class="chip" style="--c:${COLORS[a.color]||COLORS.gray}" title="${esc(a.name + (e.note ? ' — ' + e.note : ''))}">${a.emoji}${withText ? `<span class="t">${esc(label)}</span>` : ''}</span>`;
+  };
+  // entries that count as a workout (rest days don't)
+  const isWorkout = e => e.act !== 'rest';
+  const activeOn = k => (state.entries[k]||[]).some(isWorkout);
+
+  const today = new Date(); today.setHours(0,0,0,0);
+  let view = new Date(today.getFullYear(), today.getMonth(), 1);
+  let openKey = null;
+
+  // ---------- render ----------
+  function render(){
+    $('month').textContent = view.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+    const grid = $('grid');
+    const dows = [];
+    for (let i=0;i<7;i++){ // Monday first
+      const d = new Date(2024,0,1+i);
+      dows.push(`<div class="dow">${d.toLocaleDateString(undefined,{weekday:'short'})}</div>`);
+    }
+    const first = new Date(view);
+    const offset = (first.getDay()+6)%7;
+    const start = new Date(first); start.setDate(1-offset);
+    const weeks = Math.ceil((offset + new Date(view.getFullYear(), view.getMonth()+1, 0).getDate())/7);
+    const cells = [];
+    for (let i=0;i<weeks*7;i++){
+      const d = new Date(start); d.setDate(start.getDate()+i);
+      const k = keyOf(d), list = state.entries[k]||[];
+      const cls = ['day'];
+      if (d.getMonth()!==view.getMonth()) cls.push('other');
+      if (+d===+today) cls.push('today');
+      if (list.some(isWorkout)) cls.push('has');
+      const shown = list.slice(0,3).map(e=>chip(e)).join('');
+      const more = list.length>3 ? `<span class="more">+${list.length-3} more</span>` : '';
+      cells.push(`<button class="${cls.join(' ')}" data-k="${k}" aria-label="${d.toDateString()}, ${list.length} entries"><span class="num">${d.getDate()}</span><div class="chips">${shown}${more}</div></button>`);
+    }
+    grid.innerHTML = dows.join('') + cells.join('');
+    renderStats();
+  }
+
+  function renderStats(){
+    const y=view.getFullYear(), m=view.getMonth(), days=new Date(y,m+1,0).getDate();
+    let active=0, sessions=0, best=0, run=0; const counts={};
+    for (let d=1; d<=days; d++){
+      const k = `${y}-${pad(m+1)}-${pad(d)}`, list=(state.entries[k]||[]).filter(isWorkout);
+      if (list.length){ active++; run++; best=Math.max(best,run); } else run=0;
+      sessions += list.length;
+      list.forEach(e => counts[e.act]=(counts[e.act]||0)+1);
+    }
+    // current streak counts back from today (or yesterday if today isn't logged yet)
+    let streak=0; const c=new Date(today);
+    if (!activeOn(keyOf(c))) c.setDate(c.getDate()-1);
+    while (activeOn(keyOf(c))){ streak++; c.setDate(c.getDate()-1); }
+    $('sDays').textContent = `${active} / ${days}`;
+    $('sSessions').textContent = sessions;
+    $('sStreak').textContent = streak ? `${streak} 🔥` : '0';
+    $('sBest').textContent = best;
+    $('breakdown').innerHTML = Object.entries(counts).sort((a,b)=>b[1]-a[1])
+      .map(([id,n]) => { const a=actOf(id); return `<span class="chip" style="--c:${COLORS[a.color]||COLORS.gray}">${a.emoji} ${esc(a.name)} × ${n}</span>`; }).join('');
+  }
+
+  function renderStatus(){
+    const s = $('status');
+    if (!storageOk){ s.innerHTML = '<span class="warn">⚠ This browser blocks storage here — use Export to keep your data.</span>'; return; }
+    s.textContent = lastSaved ? `✓ Saved on this device · ${lastSaved.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}` : '✓ Progress is saved on this device';
+  }
+
+  // ---------- day dialog ----------
+  function openDay(k){
+    openKey = k;
+    const [y,m,d] = k.split('-').map(Number);
+    $('dTitle').textContent = new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+    renderDay();
+    $('overlay').hidden = false;
+  }
+  function closeDay(){ $('overlay').hidden = true; openKey = null; render(); }
+  function renderDay(){
+    const list = state.entries[openKey]||[];
+    $('dEntries').innerHTML = list.length ? list.map(e => `
+      <div class="entry" data-id="${e.id}">
+        ${chip({act:e.act,note:''})}
+        <input value="${esc(e.note||'')}" placeholder="Details (distance, time, notes…)" aria-label="Details">
+        <button class="icon del" aria-label="Delete">✕</button>
+      </div>`).join('') : '<div class="empty">Nothing logged yet. Pick a workout below.</div>';
+    $('dActs').innerHTML = state.activities.map(a =>
+      `<button class="act" data-act="${a.id}">${a.emoji} ${esc(a.name)}${a.note?` <small>${esc(a.note)}</small>`:''}</button>`).join('');
+  }
+
+  // ---------- events ----------
+  $('grid').addEventListener('click', e => { const b=e.target.closest('.day'); if (b) openDay(b.dataset.k); });
+  $('prev').onclick = () => { view.setMonth(view.getMonth()-1); render(); };
+  $('next').onclick = () => { view.setMonth(view.getMonth()+1); render(); };
+  $('todayBtn').onclick = () => { view = new Date(today.getFullYear(), today.getMonth(), 1); render(); };
+
+  $('dActs').addEventListener('click', e => {
+    const b = e.target.closest('.act'); if (!b) return;
+    const a = actOf(b.dataset.act);
+    (state.entries[openKey] ||= []).push({id:uid(), act:b.dataset.act, note:a.note||''});
+    save(); renderDay();
+  });
+  $('dEntries').addEventListener('input', e => {
+    const row = e.target.closest('.entry'); if (!row) return;
+    const item = (state.entries[openKey]||[]).find(x=>x.id===row.dataset.id);
+    if (item){ item.note = e.target.value; save(); }
+  });
+  $('dEntries').addEventListener('click', e => {
+    if (!e.target.closest('.del')) return;
+    const id = e.target.closest('.entry').dataset.id;
+    state.entries[openKey] = (state.entries[openKey]||[]).filter(x=>x.id!==id);
+    if (!state.entries[openKey].length) delete state.entries[openKey];
+    save(); renderDay();
+  });
+  $('cColor').innerHTML = Object.keys(COLORS).map(c=>`<option value="${c}">${c}</option>`).join('');
+  $('cColor').value = 'blue';
+  $('customForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('cName').value.trim(); if (!name) return;
+    state.activities.push({id:'c_'+uid(), emoji:$('cEmoji').value.trim()||'⭐', name, note:'', color:$('cColor').value});
+    $('cName').value=''; save(); renderDay();
+  });
+  $('dClose').onclick = closeDay;
+  $('overlay').addEventListener('click', e => { if (e.target.id==='overlay') closeDay(); });
+  document.addEventListener('keydown', e => { if (e.key==='Escape' && openKey) closeDay(); });
+
+  // title
+  $('title').textContent = state.title;
+  $('title').addEventListener('input', () => { state.title = $('title').textContent; save(); });
+  $('title').addEventListener('keydown', e => { if (e.key==='Enter'){ e.preventDefault(); e.target.blur(); } });
+
+  // theme (Notion's theme isn't visible to embeds, so let the user pick)
+  function applyTheme(){
+    if (state.theme==='auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.dataset.theme = state.theme;
+    $('themeBtn').title = 'Theme: ' + state.theme;
+    $('themeBtn').textContent = {auto:'◐',light:'☀',dark:'☾'}[state.theme];
+  }
+  $('themeBtn').onclick = () => { state.theme = {auto:'light',light:'dark',dark:'auto'}[state.theme]; applyTheme(); save(); };
+
+  // export / import
+  $('exportBtn').onclick = () => {
+    const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `workout-tracker-${keyOf(today)}.json`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+  };
+  $('importBtn').onclick = () => $('importFile').click();
+  $('importFile').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (!data || typeof data.entries !== 'object') throw new Error('No entries in file');
+      if (!confirm('Replace the current tracker with the imported file?')) return;
+      state = normalize(data); $('title').textContent = state.title; applyTheme(); save(); render();
+    } catch(err){ alert('Could not import: ' + err.message); }
+    e.target.value = '';
+  };
+
+  // keep several open tabs/embeds in sync
+  window.addEventListener('storage', e => { if (e.key===KEY){ state = load(); $('title').textContent = state.title; applyTheme(); render(); } });
+
+  applyTheme(); render(); renderStatus();
+})();
+</script>
+</body>
+</html>
