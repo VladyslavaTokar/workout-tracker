@@ -35,9 +35,6 @@
     html,body{font-size:15px}
     .chip{font-size:13px} .num{font-size:13px} .stat b{font-size:24px} h1{font-size:26px}
   }
-  /* soft colour wash behind the header */
-  .wrap::before{content:"";display:block;height:4px;border-radius:2px;margin:-8px 0 14px;
-    background:linear-gradient(90deg,#9065b0,#c14c8a,#d9730d,#cb912f,#448361,#337ea9)}
 
   /* header */
   .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -100,6 +97,11 @@
   .dots{display:flex;gap:6px;flex-wrap:wrap}
   .dot{width:20px;height:20px;border-radius:50%;background:var(--d);box-shadow:0 0 0 2px var(--bg)}
   .dot.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--d)}
+  /* the last swatch opens the browser's colour picker */
+  .dot.pickr{position:relative;overflow:hidden;cursor:pointer;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;
+    background:conic-gradient(#d44c47,#cb912f,#448361,#337ea9,#9065b0,#c14c8a,#d44c47)}
+  .dot.pickr.on{background:var(--d)}
+  .dot.pickr input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;border:0;padding:0}
 
   /* calendar */
   .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--border);border-left:1px solid var(--border);border-radius:8px;overflow:hidden}
@@ -109,8 +111,6 @@
     border-right:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--bg);min-width:0}
   .day:hover{background:var(--hover)}
   .day.other{background:var(--surface)} .day.other .num,.day.other .chips{opacity:.45}
-  .day.has{background:color-mix(in srgb,var(--tint) 10%,var(--bg))}
-  .day.has:hover{background:color-mix(in srgb,var(--tint) 16%,var(--bg))}
   .num{font-size:12px;color:var(--muted);align-self:flex-end;min-width:22px;height:22px;display:grid;place-items:center;border-radius:11px;padding:0 5px}
   .day.has .num{color:var(--text);font-weight:600}
   .day.today .num{background:var(--today);color:#fff;font-weight:600}
@@ -123,9 +123,10 @@
   .cbars i{height:3px;border-radius:2px;background:color-mix(in srgb,var(--cc) 28%,transparent)}
   .cbars i.hit{background:var(--cc)}
 
-  /* footer */
-  .foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:12px}
-  .foot .btn{font-size:12px;padding:3px 8px}
+  /* sync status: only shown when something needs attention */
+  .status{font-size:12px;color:var(--muted)}
+  .status:empty{display:none}
+  .status .btn{font-size:12px;padding:2px 8px;margin-left:4px}
   .warn{color:var(--today)}
 
   /* dialogs */
@@ -192,12 +193,14 @@
 <div class="wrap">
   <div class="top">
     <h1 id="title" contenteditable="true" spellcheck="false">🏋️ Workout tracker</h1>
+    <span class="status" id="status"></span>
     <div class="spacer"></div>
     <div class="nav">
       <button class="icon" id="prev" aria-label="Previous month">‹</button>
       <div class="month" id="month"></div>
       <button class="icon" id="next" aria-label="Next month">›</button>
       <button class="btn" id="todayBtn">Today</button>
+      <button class="icon" id="typesBtn" title="Workout types" aria-label="Workout types">⚙</button>
       <button class="icon" id="themeBtn" title="Theme: auto" aria-label="Toggle theme">◐</button>
     </div>
   </div>
@@ -214,15 +217,6 @@
   <div class="breakdown" id="breakdown"></div>
 
   <div class="grid" id="grid"></div>
-
-  <div class="foot">
-    <span id="status"></span>
-    <div class="spacer"></div>
-    <button class="btn" id="typesBtn">⚙ Workout types</button>
-    <button class="btn" id="exportBtn">Export JSON</button>
-    <button class="btn" id="importBtn">Import JSON</button>
-    <input type="file" id="importFile" accept="application/json" hidden>
-  </div>
 </div>
 
 <!-- day -->
@@ -354,7 +348,11 @@
   const parseKey = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); };
   const actOf = id => state.activities.find(a => a.id === id) || {emoji:'❔', name:'Unknown', color:'gray', subs:[]};
   const visibleActs = () => state.activities.filter(a => !a.hidden).sort((a,b) => (a.order??999) - (b.order??999));
-  const colOf = name => COLORS[name] || COLORS.gray;
+  const isHex = c => /^#[0-9a-f]{6}$/i.test(c || '');
+  const colOf = name => COLORS[name] || (isHex(name) ? name : COLORS.gray); // named colour or picker hex
+  // colour row: the named swatches plus one that opens the browser's colour picker
+  const swatches = cur => Object.keys(COLORS).map(n => `<button type="button" class="dot${n === cur ? ' on' : ''}" data-color="${n}" style="--d:${COLORS[n]}" aria-label="${n}"></button>`).join('')
+    + `<label class="dot pickr${isHex(cur) ? ' on' : ''}" style="--d:${isHex(cur) ? cur : '#000'}" title="Pick any colour">${isHex(cur) ? '' : '+'}<input type="color" value="${isHex(cur) ? cur : '#e0457b'}" aria-label="Pick any colour"></label>`;
   const uid = () => Math.random().toString(36).slice(2,9);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const isWorkout = e => e.act !== 'rest'; // rest days never count
@@ -535,7 +533,7 @@
 
   // ---------- challenges ----------
   const CH_COLORS = ['blue','purple','orange','green','pink','red','yellow','brown'];
-  const chColor = c => COLORS[c.color] || COLORS[CH_COLORS[Math.max(0, state.challenges.indexOf(c)) % CH_COLORS.length]];
+  const chColor = c => COLORS[c.color] || (isHex(c.color) ? c.color : COLORS[CH_COLORS[Math.max(0, state.challenges.indexOf(c)) % CH_COLORS.length]]);
   const nextChColor = () => CH_COLORS.find(n => !state.challenges.some(c => c.color === n)) || 'blue';
   function addUnits(d, n, unit){
     const x = new Date(d);
@@ -612,7 +610,7 @@
     $('cfMode').value = c?.mode || 'daily';
     $('cfPer').value = c?.perWeek || 3;
     cfActs = [...(c?.acts || [])];
-    cfColor = c ? (c.color || Object.keys(COLORS).find(n => COLORS[n] === chColor(c)) || 'blue') : nextChColor();
+    cfColor = c ? (c.color || Object.keys(COLORS).find(n => COLORS[n] === chColor(c)) || chColor(c)) : nextChColor();
     $('cfDelete').hidden = !c;
     renderChallengeForm();
     $('cOverlay').hidden = false;
@@ -631,7 +629,7 @@
     $('cfActs').innerHTML = shown.map(a =>
       `<button type="button" class="act pick${cfActs.includes(a.id) ? ' on' : ''}" style="--c:${colOf(a.color)}" data-act="${a.id}">${a.emoji} ${esc(a.name)}</button>`).join('');
     $('cfActsHint').textContent = cfActs.length ? '' : 'Nothing selected: any workout counts (rest days never do).';
-    $('cfColors').innerHTML = CH_COLORS.map(n => `<button type="button" class="dot${n === cfColor ? ' on' : ''}" data-color="${n}" style="--d:${COLORS[n]}" aria-label="${n}"></button>`).join('');
+    $('cfColors').innerHTML = swatches(cfColor);
     const f = readChallengeForm();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(f.start)){ $('cfPreview').textContent = ''; return; }
     const p = progress(f);
@@ -710,12 +708,10 @@
         const msg = sync.error.status === 401 ? 'wrong passcode in the embed link' : (sync.error.message || 'offline');
         s.innerHTML = `<span class="warn">⚠ Not synced with Notion (${esc(msg)})${n ? ` · ${n} change${n>1?'s':''} waiting` : ''}</span> <button class="btn" id="retryBtn">Retry</button>`;
         $('retryBtn').onclick = syncNow;
-      } else if (sync.busy || n) s.textContent = '↻ Syncing with Notion…';
-      else s.textContent = sync.last ? `☁ Synced with Notion · ${t(sync.last)}` : '☁ Connecting to Notion…';
+      } else s.textContent = n > 2 ? `↻ Saving ${n} changes…` : ''; // quiet when all is well
       return;
     }
-    if (!storageOk){ s.innerHTML = '<span class="warn">⚠ This browser blocks storage here — use Export to keep your data.</span>'; return; }
-    s.textContent = lastSaved ? `✓ Saved on this device · ${lastSaved.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}` : '✓ Progress is saved on this device';
+    s.innerHTML = storageOk ? '' : '<span class="warn">⚠ This browser blocks storage here, so nothing is saved.</span>';
   }
 
   // ---------- day dialog ----------
@@ -760,7 +756,7 @@
           <input class="field tname" value="${esc(a.name)}" placeholder="Name" aria-label="Name">
           <button class="icon tdel" title="Delete type" aria-label="Delete type">🗑</button>
         </div>
-        <div class="dots">${Object.keys(COLORS).map(n => `<button class="dot${n === a.color ? ' on' : ''}" data-color="${n}" style="--d:${COLORS[n]}" aria-label="${n}"></button>`).join('')}</div>
+        <div class="dots">${swatches(a.color)}</div>
         <div class="trow-more">
           <input class="field tnote" value="${esc(a.note||'')}" placeholder="Default details, e.g. 45 min" aria-label="Default details">
           <label class="check"><input type="checkbox" class="tpace"${a.pace ? ' checked' : ''}> Distance, time &amp; pace</label>
@@ -837,12 +833,19 @@
     else if (t.classList.contains('tnote')) a.note = t.value;
     else if (t.classList.contains('tsubs')) a.subs = t.value.split(',').map(s => s.trim()).filter(Boolean);
     else if (t.classList.contains('tpace')) a.pace = t.checked;
+    else if (t.type === 'color'){ // live preview while dragging in the picker; full re-render on 'change'
+      a.color = t.value.toLowerCase();
+      const row = t.closest('.trow'); row.style.setProperty('--c', a.color);
+      const sw = t.closest('.pickr'); sw.style.setProperty('--d', a.color); sw.classList.add('on');
+      row.querySelectorAll('.dot:not(.pickr)').forEach(d => d.classList.remove('on'));
+    }
     else return;
     typeChanged(a);
   });
+  $('tList').addEventListener('change', e => { if (e.target.type === 'color') renderTypes(); });
   $('tList').addEventListener('click', e => {
     const a = typeOfRow(e.target); if (!a) return;
-    const dot = e.target.closest('.dot'), del = e.target.closest('.tdel'), em = e.target.closest('.emoji-btn');
+    const dot = e.target.closest('.dot:not(.pickr)'), del = e.target.closest('.tdel'), em = e.target.closest('.emoji-btn');
     if (dot){ a.color = dot.dataset.color; typeChanged(a); renderTypes(); }
     else if (em) openEmoji(em, a);
     else if (del && confirm(`Delete "${a.name}"? It disappears from the buttons; workouts you already logged keep it.`)){
@@ -883,7 +886,13 @@
     cfActs = cfActs.includes(id) ? cfActs.filter(x => x !== id) : [...cfActs, id];
     renderChallengeForm();
   });
-  $('cfColors').addEventListener('click', e => { const d = e.target.closest('.dot'); if (d){ cfColor = d.dataset.color; renderChallengeForm(); } });
+  $('cfColors').addEventListener('click', e => { const d = e.target.closest('.dot:not(.pickr)'); if (d){ cfColor = d.dataset.color; renderChallengeForm(); } });
+  $('cfColors').addEventListener('input', e => {
+    if (e.target.type !== 'color') return;
+    cfColor = e.target.value.toLowerCase();
+    const sw = e.target.closest('.pickr'); sw.style.setProperty('--d', cfColor); sw.classList.add('on'); sw.firstChild.nodeType === 3 && (sw.firstChild.textContent = '');
+    $('cfColors').querySelectorAll('.dot:not(.pickr)').forEach(d => d.classList.remove('on'));
+  });
   ['cfStart','cfDur','cfUnit','cfMode','cfPer'].forEach(id => $(id).addEventListener('input', renderChallengeForm));
   $('cForm').addEventListener('submit', e => {
     e.preventDefault();
@@ -917,39 +926,6 @@
   }
   $('themeBtn').onclick = () => { state.theme = {auto:'light',light:'dark',dark:'auto'}[state.theme]; applyTheme(); save(); };
 
-  // export / import
-  $('exportBtn').onclick = () => {
-    const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = `workout-tracker-${keyOf(today)}.json`;
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
-  };
-  $('importBtn').onclick = () => $('importFile').click();
-  $('importFile').onchange = async e => {
-    const f = e.target.files[0]; if (!f) return;
-    try {
-      const data = JSON.parse(await f.text());
-      if (!data || typeof data.entries !== 'object') throw new Error('No entries in file');
-      if (sync.on){
-        // synced: add the file's workouts to Notion instead of replacing
-        const incoming = normalize(data); let n = 0;
-        if (!confirm('Add the workouts from this file to your Notion log?')) return;
-        for (const a of incoming.activities) if (!state.activities.some(x => x.id === a.id)){ const na = {...a}; delete na.pid; state.activities.push(na); queueOp({t:'tupd', id:na.id}); }
-        for (const [date, list] of Object.entries(incoming.entries)) for (const it of list){
-          const id = 'tmp_' + uid(); (state.entries[date] ||= []).push({...it, id});
-          queueOp({t:'add', date, tmp:id}); n++;
-        }
-        for (const c of incoming.challenges) if (!state.challenges.some(x => x.id === c.id)){
-          const nc = {...c, id:'tmp_'+uid()}; state.challenges.push(nc); queueOp({t:'cadd', tmp:nc.id});
-        }
-        save(); render(); alert(`${n} workouts queued for Notion.`);
-      } else {
-        if (!confirm('Replace the current tracker with the imported file?')) return;
-        state = normalize(data); $('title').textContent = state.title; applyTheme(); save(); render();
-      }
-    } catch(err){ alert('Could not import: ' + err.message); }
-    e.target.value = '';
-  };
 
   // keep several open tabs/embeds in sync
   window.addEventListener('storage', e => { if (e.key===KEY){ state = load(); $('title').textContent = state.title; applyTheme(); render(); } });

@@ -6,7 +6,8 @@ A one-file monthly workout calendar (HTML/CSS/JS, no dependencies) made to be em
 - Workout types editor: name, emoji picker, colour, default details, pace tracking, sub-types; synced via a "Workout types" database
 - Monthly stats: active days, sessions, current and best streak
 - Challenges: "every day" or "N times a week" for X days/weeks/months, optionally only certain workout types; progress cards at the top fill in from logged workouts
-- Light/dark toggle, editable title, JSON export/import
+- Colour picker for workout types and challenges (stored as text, a named colour or #rrggbb)
+- Light/dark toggle, editable title
 
 **Live:** https://vladyslavatokar.github.io/workout-tracker/ — paste into Notion with `/embed`.
 

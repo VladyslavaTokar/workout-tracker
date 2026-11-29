@@ -22,7 +22,9 @@ const plain = p => (p?.rich_text || p?.title || []).map(t => t.plain_text).join(
 const title = s => ({ title: [{ text: { content: String(s).slice(0, 200) } }] });
 const select = s => ({ select: s ? { name: String(s).replace(/,/g, ' ').slice(0, 100) } : null });
 const num = v => { const n = Number(v); return { number: Number.isFinite(n) && n > 0 ? n : null }; };
-const color = c => (COLORS.includes(c) ? c : null);
+// a named colour or any #rrggbb from the colour picker; stored as text in Notion
+const color = c => (COLORS.includes(c) || /^#[0-9a-f]{6}$/i.test(c || '') ? String(c).toLowerCase() : null);
+const readColor = p => plain(p) || p?.select?.name || '';
 
 // time is seconds in the tracker and "h:mm:ss" / "m:ss" text in Notion
 const pad = n => String(n).padStart(2, '0');
@@ -84,7 +86,7 @@ function toChallenge(page) {
     perWeek: pr['Times per week']?.number || 3,
     acts: plain(pr.Keys).split(',').map(s => s.trim()).filter(Boolean),
     actNames: (pr.Activities?.multi_select || []).map(o => o.name),
-    color: pr.Color?.select?.name || '',
+    color: readColor(pr.Color),
   };
 }
 function challengeProps(b) {
@@ -105,7 +107,7 @@ function challengeProps(b) {
     'Times per week': { number: weekly ? perWeek : null },
     Activities: { multi_select: [...new Set(names)].map(n => ({ name: n })) },
     Keys: rt((Array.isArray(b.acts) ? b.acts : []).join(',')),
-    Color: select(color(b.color)),
+    Color: rt(color(b.color)),
   };
 }
 
@@ -117,7 +119,7 @@ function toType(page) {
     id: plain(pr.Key),
     name: plain(pr.Name),
     emoji: plain(pr.Emoji),
-    color: pr.Color?.select?.name || 'gray',
+    color: readColor(pr.Color) || 'gray',
     note: plain(pr['Default details']),
     pace: !!pr['Tracks pace']?.checkbox,
     subs: plain(pr.Subtypes).split(',').map(s => s.trim()).filter(Boolean),
@@ -132,7 +134,7 @@ function typeProps(b) {
     Name: title(name),
     Key: rt(String(b.id).slice(0, 100)),
     Emoji: rt(String(b.emoji || '').slice(0, 16)),
-    Color: select(color(b.color) || 'gray'),
+    Color: rt(color(b.color) || 'gray'),
     'Default details': rt(b.note),
     'Tracks pace': { checkbox: !!b.pace },
     Subtypes: rt((Array.isArray(b.subs) ? b.subs : []).map(s => String(s).replace(/,/g, ' ').trim()).filter(Boolean).join(', ')),
