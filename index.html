@@ -28,7 +28,10 @@
     font:14px/1.45 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
   button,input,select,textarea{font:inherit;color:inherit}
   button{cursor:pointer;background:none;border:0;padding:0}
-  .wrap{max-width:980px;margin:0 auto;padding:20px 16px 16px}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 16px 16px}
+  /* soft colour wash behind the header */
+  .wrap::before{content:"";display:block;height:4px;border-radius:2px;margin:-8px 0 14px;
+    background:linear-gradient(90deg,#9065b0,#c14c8a,#d9730d,#cb912f,#448361,#337ea9)}
 
   /* header */
   .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -39,99 +42,142 @@
   .month{font-weight:600;min-width:132px;text-align:center}
   .btn{border:1px solid var(--border);border-radius:6px;padding:4px 10px;background:var(--bg)}
   .btn:hover{background:var(--hover)}
+  #todayBtn{border-color:color-mix(in srgb,var(--accent) 45%,var(--border));color:var(--accent);font-weight:500}
   .icon{width:28px;height:28px;border-radius:6px;display:grid;place-items:center;font-size:16px;color:var(--muted)}
   .icon:hover{background:var(--hover);color:var(--text)}
+  .pill{border:1px dashed color-mix(in srgb,var(--accent) 55%,var(--border));color:var(--accent);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:500}
+  .pill:hover{background:color-mix(in srgb,var(--accent) 10%,var(--bg))}
+
+  /* challenges */
+  .sec-head{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+  .sec-head h2{font-size:14px;margin:0;font-weight:600}
+  .challenges{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px;margin-bottom:14px}
+  .challenges:empty{display:none}
+  .ch{--cc:#337ea9;text-align:left;border-radius:8px;padding:10px 12px 10px 14px;display:flex;flex-direction:column;gap:6px;min-width:0;
+    background:color-mix(in srgb,var(--cc) 8%,var(--bg));border:1px solid color-mix(in srgb,var(--cc) 22%,var(--border));
+    box-shadow:inset 4px 0 0 var(--cc)}
+  .ch:hover{background:color-mix(in srgb,var(--cc) 13%,var(--bg))}
+  .ch-head{display:flex;align-items:flex-start;gap:8px}
+  .ch-title{font-weight:600;flex:1;min-width:0;overflow-wrap:anywhere}
+  .ch-pct{font-size:13px;font-weight:600;color:var(--cc);font-variant-numeric:tabular-nums}
+  .ch-sub,.ch-meta{font-size:12px;color:var(--muted)}
+  .ch.done .ch-meta{color:var(--cc);font-weight:600}
+  .ch.upcoming{opacity:.75}
+  .segs{display:flex;gap:2px;height:7px}
+  .segs i{flex:1;border-radius:2px;background:color-mix(in srgb,var(--cc) 12%,var(--border))}
+  .segs i.hit{background:var(--cc)}
+  .segs i.miss{background:color-mix(in srgb,var(--today) 45%,transparent)}
+  .segs i.now{background:color-mix(in srgb,var(--cc) 30%,transparent);outline:1px solid var(--cc);outline-offset:-1px}
+  .bar{height:7px;border-radius:3px;background:color-mix(in srgb,var(--cc) 12%,var(--border));overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--cc)}
 
   /* stats */
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
-  .stat{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px}
-  .stat b{display:block;font-size:20px;line-height:1.2}
+  .stat{--c:#337ea9;position:relative;border-radius:8px;padding:10px 12px;
+    background:color-mix(in srgb,var(--c) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--c) 22%,var(--border))}
+  .stat b{display:block;font-size:20px;line-height:1.2;color:var(--c)}
   .stat span{color:var(--muted);font-size:12px}
+  .stat .ico{position:absolute;top:8px;right:10px;font-size:16px}
   .breakdown{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 14px}
 
-  /* challenges */
-  .challenges{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-bottom:14px}
-  .ch{text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
-  .ch:hover{background:var(--hover)}
-  .ch-head{display:flex;align-items:baseline;gap:8px}
-  .ch-title{font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ch-pct{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-  .ch-sub,.ch-meta{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ch.done .ch-meta{color:#448361;font-weight:600}
-  .ch.upcoming{opacity:.7}
-  .segs{display:flex;gap:2px;height:6px}
-  .segs i{flex:1;border-radius:2px;background:var(--border)}
-  .segs i.hit{background:var(--accent)}
-  .segs i.miss{background:color-mix(in srgb,var(--today) 45%,transparent)}
-  .segs i.now{background:color-mix(in srgb,var(--accent) 35%,transparent);outline:1px solid var(--accent);outline-offset:-1px}
-  .bar{height:6px;border-radius:3px;background:var(--border);overflow:hidden}
-  .bar i{display:block;height:100%;background:var(--accent)}
-  .ch.done .segs i.hit,.ch.done .bar i{background:#448361}
-  .ch-add{border-style:dashed;align-items:center;justify-content:center;color:var(--muted);background:transparent}
-  .ch-add:not(:only-child){min-height:84px}
-
-  /* challenge form */
+  /* forms */
   .form{display:flex;flex-direction:column;gap:12px}
   .form label,.flabel{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
-  .form input,.form textarea,.form select{border:1px solid var(--border);border-radius:6px;padding:6px 8px;background:var(--bg);color:var(--text);font-size:14px;min-width:0;width:100%}
-  .form input:focus,.form textarea:focus,.form select:focus{outline:none;border-color:var(--accent)}
+  .form input,.form textarea,.form select,.field{border:1px solid var(--border);border-radius:6px;padding:6px 8px;background:var(--bg);color:var(--text);font-size:14px;min-width:0;width:100%}
+  .form input:focus,.form textarea:focus,.form select:focus,.field:focus{outline:none;border-color:var(--accent)}
   .form textarea{resize:vertical;min-height:56px}
   .row{display:flex;gap:8px} .row>*{flex:1;min-width:0}
-  .act.on{background:color-mix(in srgb,var(--accent) 15%,transparent);border-color:var(--accent)}
   .hint{font-size:12px;color:var(--muted)}
   .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
   .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
   .btn.danger{color:var(--today);margin-right:auto}
+  .dots{display:flex;gap:6px;flex-wrap:wrap}
+  .dot{width:20px;height:20px;border-radius:50%;background:var(--d);box-shadow:0 0 0 2px var(--bg)}
+  .dot.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--d)}
 
   /* calendar */
   .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--border);border-left:1px solid var(--border);border-radius:8px;overflow:hidden}
-  .dow{padding:6px 8px;font-size:12px;color:var(--muted);border-right:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--surface)}
-  .day{min-height:96px;text-align:left;display:flex;flex-direction:column;gap:3px;padding:6px;
+  .dow{padding:6px 8px;font-size:12px;font-weight:500;color:var(--muted);border-right:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--surface)}
+  .dow.we{color:#c14c8a;background:color-mix(in srgb,#c14c8a 6%,var(--surface))}
+  .day{--tint:transparent;position:relative;min-height:clamp(100px,9vw,130px);text-align:left;display:flex;flex-direction:column;gap:3px;padding:6px 6px 12px;
     border-right:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--bg);min-width:0}
   .day:hover{background:var(--hover)}
-  .day.other{background:var(--surface)} .day.other .num{opacity:.45}
+  .day.other{background:var(--surface)} .day.other .num,.day.other .chips{opacity:.45}
+  .day.has{background:color-mix(in srgb,var(--tint) 10%,var(--bg))}
+  .day.has:hover{background:color-mix(in srgb,var(--tint) 16%,var(--bg))}
   .num{font-size:12px;color:var(--muted);align-self:flex-end;min-width:22px;height:22px;display:grid;place-items:center;border-radius:11px;padding:0 5px}
+  .day.has .num{color:var(--text);font-weight:600}
   .day.today .num{background:var(--today);color:#fff;font-weight:600}
-  .day.has{box-shadow:inset 3px 0 0 var(--accent)}
   .chips{display:flex;flex-direction:column;gap:3px;min-width:0}
   .chip{--c:#787774;display:inline-flex;align-items:center;gap:4px;max-width:100%;
     font-size:12px;padding:1px 6px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
     background:color-mix(in srgb,var(--c) 18%,transparent);color:color-mix(in srgb,var(--c) 85%,var(--text))}
   .more{font-size:11px;color:var(--muted);padding-left:2px}
+  .cbars{position:absolute;left:6px;right:6px;bottom:4px;display:flex;flex-direction:column;gap:2px}
+  .cbars i{height:3px;border-radius:2px;background:color-mix(in srgb,var(--cc) 28%,transparent)}
+  .cbars i.hit{background:var(--cc)}
 
   /* footer */
   .foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:12px}
   .foot .btn{font-size:12px;padding:3px 8px}
   .warn{color:var(--today)}
 
-  /* dialog */
-  .overlay{position:fixed;inset:0;background:rgba(15,15,15,.45);display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px;z-index:10}
+  /* dialogs */
+  .overlay{position:fixed;inset:0;background:rgba(15,15,15,.45);display:flex;align-items:flex-start;justify-content:center;padding:5vh 16px;z-index:10}
   .overlay[hidden]{display:none}
-  .sheet{background:var(--bg);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);width:100%;max-width:460px;max-height:88vh;overflow:auto;padding:16px}
+  .sheet{background:var(--bg);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);width:100%;max-width:480px;max-height:90vh;overflow:auto;padding:16px}
   .sheet header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
   .sheet h2{font-size:17px;margin:0;flex:1}
   .sheet h3{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:16px 0 8px}
   .empty{color:var(--muted);font-size:13px;padding:6px 0}
-  .entry{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)}
+  .entry{padding:8px 0;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:6px}
+  .entry-top{display:flex;align-items:center;gap:8px}
   .entry .chip{flex:none}
-  .entry input{flex:1;min-width:0;border:1px solid transparent;border-radius:5px;padding:4px 6px;background:transparent}
-  .entry input:hover{border-color:var(--border)} .entry input:focus{border-color:var(--accent);outline:none}
+  .entry input,.entry select{min-width:0;border:1px solid transparent;border-radius:5px;padding:4px 6px;background:transparent}
+  .entry .note{flex:1}
+  .entry input:hover,.entry select:hover{border-color:var(--border)}
+  .entry input:focus,.entry select:focus{border-color:var(--accent);outline:none}
+  .entry-run{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-left:4px}
+  .entry-run select{border-color:var(--border)}
+  .mini{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+  .mini input{border-color:var(--border);width:74px;color:var(--text)}
+  .pace{font-size:12px;font-weight:600;color:var(--c,var(--accent));background:color-mix(in srgb,var(--c,var(--accent)) 12%,transparent);border-radius:4px;padding:2px 6px}
+  .pace:empty{display:none}
   .acts{display:flex;flex-wrap:wrap;gap:6px}
-  .act{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:13px}
-  .act:hover{background:var(--hover)}
+  .act{--c:#787774;display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 10px;font-size:13px;
+    background:color-mix(in srgb,var(--c) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--c) 30%,var(--border))}
+  .act:hover{background:color-mix(in srgb,var(--c) 18%,var(--bg))}
   .act small{color:var(--muted)}
-  .custom{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-  .custom input,.custom select{border:1px solid var(--border);border-radius:6px;padding:4px 8px;background:var(--bg)}
-  .custom .e{width:52px;text-align:center}
-  .custom .n{flex:1;min-width:120px}
+  .act.pick{opacity:.55}
+  .act.pick.on{opacity:1;background:color-mix(in srgb,var(--c) 20%,var(--bg));border-color:var(--c)}
+  .link{color:var(--accent);font-size:13px;margin-top:10px}
+  .link:hover{text-decoration:underline}
+
+  /* workout types editor */
+  .trow{--c:#787774;border:1px solid color-mix(in srgb,var(--c) 30%,var(--border));border-radius:8px;padding:8px;margin-bottom:8px;
+    background:color-mix(in srgb,var(--c) 6%,var(--bg));display:flex;flex-direction:column;gap:8px}
+  .trow-main{display:flex;align-items:center;gap:8px}
+  .emoji-btn{width:38px;height:38px;border-radius:8px;font-size:20px;border:1px solid var(--border);background:var(--bg);flex:none}
+  .emoji-btn:hover{border-color:var(--c)}
+  .trow .field{padding:5px 8px;font-size:13px}
+  .trow .tname{font-weight:600;font-size:14px}
+  .trow-more{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .trow-more .field{flex:1;min-width:150px}
+  .check{display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
+  .emoji-pop{position:fixed;z-index:30;background:var(--bg);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);padding:8px;width:292px}
+  .emoji-pop[hidden]{display:none}
+  .emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin-bottom:8px}
+  .emoji-grid button{font-size:20px;height:32px;border-radius:6px}
+  .emoji-grid button:hover{background:var(--hover)}
 
   @media (max-width:640px){
     .stats{grid-template-columns:repeat(2,1fr)}
-    .day{min-height:58px;padding:4px}
+    .day{min-height:62px;padding:4px 4px 10px}
     .chips{flex-direction:row;flex-wrap:wrap;gap:2px}
-    .chip{padding:0 3px;font-size:11px}
-    .chip .t{display:none}
+    .day .chip{padding:0 3px;font-size:11px}
+    .day .chip .t{display:none}
     .month{min-width:110px}
+    .challenges{grid-template-columns:1fr}
   }
 </style>
 </head>
@@ -149,13 +195,14 @@
     </div>
   </div>
 
+  <div class="sec-head"><h2>🏁 Challenges</h2><button class="pill" id="addChallenge">＋ Add challenge</button></div>
   <div class="challenges" id="challenges"></div>
 
   <div class="stats">
-    <div class="stat"><b id="sDays">0</b><span>active days this month</span></div>
-    <div class="stat"><b id="sSessions">0</b><span>sessions this month</span></div>
-    <div class="stat"><b id="sStreak">0</b><span>current streak (days)</span></div>
-    <div class="stat"><b id="sBest">0</b><span>best streak this month</span></div>
+    <div class="stat" style="--c:#337ea9"><span class="ico">📅</span><b id="sDays">0</b><span>active days this month</span></div>
+    <div class="stat" style="--c:#9065b0"><span class="ico">💪</span><b id="sSessions">0</b><span>workouts this month</span></div>
+    <div class="stat" style="--c:#d9730d"><span class="ico">🔥</span><b id="sStreak">0</b><span>current streak (days)</span></div>
+    <div class="stat" style="--c:#448361"><span class="ico">🏆</span><b id="sBest">0</b><span>best streak this month</span></div>
   </div>
   <div class="breakdown" id="breakdown"></div>
 
@@ -164,12 +211,14 @@
   <div class="foot">
     <span id="status"></span>
     <div class="spacer"></div>
+    <button class="btn" id="typesBtn">⚙ Workout types</button>
     <button class="btn" id="exportBtn">Export JSON</button>
     <button class="btn" id="importBtn">Import JSON</button>
     <input type="file" id="importFile" accept="application/json" hidden>
   </div>
 </div>
 
+<!-- day -->
 <div class="overlay" id="overlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle">
     <header>
@@ -179,15 +228,11 @@
     <div id="dEntries"></div>
     <h3>Add workout — one click</h3>
     <div class="acts" id="dActs"></div>
-    <form class="custom" id="customForm">
-      <input class="e" id="cEmoji" value="⭐" maxlength="4" aria-label="Emoji">
-      <input class="n" id="cName" placeholder="New activity, e.g. Boxing" required>
-      <select id="cColor" aria-label="Color"></select>
-      <button class="btn" type="submit">+ Add type</button>
-    </form>
+    <button class="link" id="dEditTypes">✎ Edit workout types</button>
   </div>
 </div>
 
+<!-- challenge -->
 <div class="overlay" id="cOverlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cHead">
     <header>
@@ -209,6 +254,7 @@
         <label id="cfPerWrap">Times per week<input type="number" id="cfPer" min="1" max="7" value="3"></label>
       </div>
       <div class="flabel">Which workouts count<div class="acts" id="cfActs"></div><span class="hint" id="cfActsHint"></span></div>
+      <div class="flabel">Colour (cards and calendar)<div class="dots" id="cfColors"></div></div>
       <div class="hint" id="cfPreview"></div>
       <div class="actions">
         <button type="button" class="btn danger" id="cfDelete">Delete</button>
@@ -219,6 +265,26 @@
   </div>
 </div>
 
+<!-- workout types -->
+<div class="overlay" id="tOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tHead">
+    <header>
+      <h2 id="tHead">Workout types</h2>
+      <button class="icon" id="tClose" aria-label="Close">✕</button>
+    </header>
+    <div id="tList"></div>
+    <div class="actions" style="justify-content:space-between;align-items:center">
+      <span class="hint">Deleting hides a type; workouts you already logged keep it.</span>
+      <button class="btn primary" id="tAdd">＋ New type</button>
+    </div>
+  </div>
+</div>
+
+<div class="emoji-pop" id="emojiPop" hidden>
+  <div class="emoji-grid" id="emojiGrid"></div>
+  <input class="field" id="emojiOther" maxlength="8" placeholder="Or type / paste any emoji, then Enter">
+</div>
+
 <script>
 (() => {
   const KEY = 'workout-tracker-v1';
@@ -226,17 +292,21 @@
   const API = (location.hostname === 'localhost' && new URLSearchParams(location.search).get('api')) // local testing only
     || 'https://notion-website.tokarvladyslava.workers.dev';
   const PASS_KEY = 'workout-tracker-pass';
-  const COLORS = {gray:'#787774',brown:'#9f6b53',orange:'#d9730d',yellow:'#cb912f',green:'#448361',blue:'#337ea9',purple:'#9065b0',pink:'#c14c8a',red:'#d44c47'};
+  const COLORS = {blue:'#337ea9',purple:'#9065b0',pink:'#c14c8a',red:'#d44c47',orange:'#d9730d',yellow:'#cb912f',green:'#448361',brown:'#9f6b53',gray:'#787774'};
+  const RUN_SUBS = ['Easy run','Long run','Intervals'];
   const DEFAULT_ACTS = [
     {id:'walk',    emoji:'🚶', name:'Treadmill walk', note:'5 km',      color:'green'},
-    {id:'run',     emoji:'🏃', name:'Run',            note:'5 km',      color:'orange'},
+    {id:'run',     emoji:'🏃', name:'Run',            note:'',          color:'orange', pace:true, subs:RUN_SUBS},
     {id:'pilates', emoji:'🤸', name:'Pilates',        note:'45 min',    color:'purple'},
     {id:'yoga',    emoji:'🧘', name:'Yoga',           note:'30 min',    color:'pink'},
     {id:'gym',     emoji:'🏋️', name:'Strength',       note:'Full body', color:'red'},
-    {id:'bike',    emoji:'🚴', name:'Cycling',        note:'30 min',    color:'blue'},
     {id:'stretch', emoji:'🙆', name:'Stretching',     note:'15 min',    color:'yellow'},
     {id:'rest',    emoji:'😴', name:'Rest day',       note:'',          color:'gray'},
   ];
+  const EMOJIS = ['🏃','🏃‍♀️','🚶','🚶‍♀️','🤸','🧘','🧘‍♀️','🏋️','🏋️‍♀️','💪','🦵','🚴','🏊','🏊‍♀️','🧗','🥊',
+    '🥋','🤾','⛹️','🏌️','⛷️','🏂','⛸️','🛼','🎾','🏸','🏓','🏐','🏀','⚽','🩰','💃',
+    '🕺','🙆','🤽','🏇','🛶','🥾','🏔️','🌊','❤️','🫀','🔥','⚡','⭐','🌟','🏆','🎯',
+    '⏱️','🧠','😴','🛌','🧖','🛀','💧','🥗','🍎','🌿','🌞','🌙','🐕','🎧','📿','✨'];
 
   // ---------- storage ----------
   let storageOk = true, lastSaved = null;
@@ -248,11 +318,15 @@
     return normalize({});
   }
   function normalize(s){
+    const acts = (Array.isArray(s.activities) && s.activities.length ? s.activities : DEFAULT_ACTS).map((a, i) => ({
+      ...a, order: a.order ?? i+1, subs: a.subs || (a.id === 'run' && a.pace === undefined ? RUN_SUBS : []),
+      pace: a.pace ?? a.id === 'run', hidden: !!a.hidden,
+    }));
     return {
-      v:1,
+      v:2,
       title: typeof s.title === 'string' ? s.title : '🏋️ Workout tracker',
       theme: ['auto','light','dark'].includes(s.theme) ? s.theme : 'auto',
-      activities: Array.isArray(s.activities) && s.activities.length ? s.activities : DEFAULT_ACTS.slice(),
+      activities: acts,
       entries: s.entries && typeof s.entries === 'object' ? s.entries : {},
       queue: Array.isArray(s.queue) ? s.queue : [], // changes not yet sent to Notion
       linked: !!s.linked,                            // local data already uploaded to Notion once
@@ -270,17 +344,44 @@
   const $ = id => document.getElementById(id);
   const pad = n => String(n).padStart(2,'0');
   const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-  const actOf = id => state.activities.find(a => a.id === id) || {emoji:'❔',name:'Unknown',color:'gray'};
+  const parseKey = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); };
+  const actOf = id => state.activities.find(a => a.id === id) || {emoji:'❔', name:'Unknown', color:'gray', subs:[]};
+  const visibleActs = () => state.activities.filter(a => !a.hidden).sort((a,b) => (a.order??999) - (b.order??999));
+  const colOf = name => COLORS[name] || COLORS.gray;
   const uid = () => Math.random().toString(36).slice(2,9);
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const chip = (e, withText=true) => {
-    const a = actOf(e.act);
-    const label = e.note ? e.note : a.name;
-    return `<span class="chip" style="--c:${COLORS[a.color]||COLORS.gray}" title="${esc(a.name + (e.note ? ' — ' + e.note : ''))}">${a.emoji}${withText ? `<span class="t">${esc(label)}</span>` : ''}</span>`;
-  };
-  // entries that count as a workout (rest days don't)
-  const isWorkout = e => e.act !== 'rest';
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const isWorkout = e => e.act !== 'rest'; // rest days never count
   const activeOn = k => (state.entries[k]||[]).some(isWorkout);
+
+  // run maths: time in seconds, distance in km
+  function parseTime(s){
+    const p = String(s ?? '').trim().split(':').map(Number);
+    if (!String(s ?? '').trim() || p.some(x => !Number.isFinite(x))) return null;
+    const sec = p.length === 1 ? p[0]*60 : p.length === 2 ? p[0]*60 + p[1] : p[0]*3600 + p[1]*60 + p[2];
+    return sec > 0 ? Math.round(sec) : null;
+  }
+  function fmtTime(sec){
+    if (!(sec > 0)) return '';
+    sec = Math.round(sec);
+    const h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60;
+    return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+  }
+  const fmtKm = km => String(Math.round(km*100)/100);
+  const paceOf = (sec, km) => sec > 0 && km > 0 ? `${fmtTime(sec/km)}/km` : '';
+  const subShort = s => String(s || '').replace(/\s*run$/i, '');
+
+  function entryLabel(e){
+    const a = actOf(e.act);
+    if (a.pace){
+      const parts = [subShort(e.sub), e.km && `${fmtKm(e.km)} km`, paceOf(e.time, e.km) || fmtTime(e.time)].filter(Boolean);
+      if (parts.length) return parts.join(' · ');
+    }
+    return e.note || a.name;
+  }
+  const chip = e => {
+    const a = actOf(e.act), extra = [e.sub, e.km && `${fmtKm(e.km)} km`, fmtTime(e.time), paceOf(e.time, e.km), e.note].filter(Boolean).join(' · ');
+    return `<span class="chip" style="--c:${colOf(a.color)}" title="${esc(a.name + (extra ? ' — ' + extra : ''))}">${a.emoji}<span class="t">${esc(entryLabel(e))}</span></span>`;
+  };
 
   const today = new Date(); today.setHours(0,0,0,0);
   let view = new Date(today.getFullYear(), today.getMonth(), 1);
@@ -307,12 +408,21 @@
     return d;
   }
   const findEntry = (date, id) => (state.entries[date]||[]).find(x => x.id === id);
+  const entryDetails = e => ({note:e.note||'', sub:e.sub||'', km:e.km||null, time:e.time||null});
+  const challengePayload = c => ({title:c.title, desc:c.desc||'', start:c.start, duration:c.duration, unit:c.unit, mode:c.mode,
+    perWeek:c.perWeek, acts:c.acts||[], actNames:(c.acts||[]).map(id => actOf(id).name), color:c.color||''});
+  const typePayload = a => ({id:a.id, name:a.name, emoji:a.emoji, color:a.color, note:a.note||'', pace:!!a.pace, subs:a.subs||[], order:a.order, hidden:!!a.hidden});
 
-  // local change → queue (the add op reads the entry at send time, so later note edits ride along)
+  // local change → queue. Ops: entries add/upd/del · challenges cadd/cupd/cdel · types tadd/tupd.
+  // An add op reads the item when it's sent, so edits made before that ride along.
   function queueOp(op){
     if (!sync.on) return;
-    // entries: add/upd/del · challenges: cadd/cupd/cdel
     if ((op.t === 'upd' || op.t === 'cupd') && (op.id.startsWith('tmp_') || state.queue.some(q => q.t===op.t && q.id===op.id))) return;
+    if (op.t === 'tupd'){
+      const a = state.activities.find(x => x.id === op.id); if (!a) return;
+      if (!a.pid){ if (!state.queue.some(q => q.t==='tadd' && q.id===op.id)) state.queue.push({t:'tadd', id:op.id}); flushSoon(); return; }
+      if (state.queue.some(q => q.t==='tupd' && q.id===op.id)) return;
+    }
     if (op.t === 'del' || op.t === 'cdel'){
       const updT = op.t === 'del' ? 'upd' : 'cupd';
       state.queue = state.queue.filter(q => !(q.t===updT && q.id===op.id));
@@ -331,36 +441,48 @@
       while (state.queue.length){
         const op = state.queue[0];
         try {
-        if (op.t === 'add'){
-          const e = findEntry(op.date, op.tmp);
-          if (e){
-            const a = actOf(e.act), sent = e.note || '';
-            const r = await api('/entries', {method:'POST', body:JSON.stringify({date:op.date, act:e.act, name:a.name, emoji:a.emoji, note:sent})});
-            if (!(state.entries[op.date]||[]).includes(e)) state.queue.push({t:'del', date:op.date, id:r.id}); // deleted meanwhile
-            else {
-              e.id = r.id;
-              const row = document.querySelector(`.entry[data-id="${op.tmp}"]`); if (row) row.dataset.id = r.id; // open dialog keeps working
-              if ((e.note||'') !== sent) state.queue.push({t:'upd', date:op.date, id:r.id}); }
+          if (op.t === 'add'){
+            const e = findEntry(op.date, op.tmp);
+            if (e){
+              const a = actOf(e.act), sent = JSON.stringify(entryDetails(e));
+              const r = await api('/entries', {method:'POST', body:JSON.stringify({date:op.date, act:e.act, name:a.name, emoji:a.emoji, ...entryDetails(e)})});
+              if (!(state.entries[op.date]||[]).includes(e)) state.queue.push({t:'del', date:op.date, id:r.id}); // deleted meanwhile
+              else {
+                e.id = r.id;
+                const row = document.querySelector(`.entry[data-id="${op.tmp}"]`); if (row) row.dataset.id = r.id; // open dialog keeps working
+                if (JSON.stringify(entryDetails(e)) !== sent) state.queue.push({t:'upd', date:op.date, id:r.id});
+              }
+            }
+          } else if (op.t === 'upd'){
+            const e = findEntry(op.date, op.id);
+            if (e) await api('/entries/' + op.id, {method:'PATCH', body:JSON.stringify(entryDetails(e))});
+          } else if (op.t === 'del'){
+            try { await api('/entries/' + op.id, {method:'DELETE'}); } catch(err){ if (err.status !== 404) throw err; }
+          } else if (op.t === 'cadd'){
+            const c = state.challenges.find(x => x.id === op.tmp);
+            if (c){
+              const sent = JSON.stringify(challengePayload(c));
+              const r = await api('/challenges', {method:'POST', body:sent});
+              if (!state.challenges.includes(c)) state.queue.push({t:'cdel', id:r.id});
+              else { c.id = r.id; if (JSON.stringify(challengePayload(c)) !== sent) state.queue.push({t:'cupd', id:r.id}); }
+            }
+          } else if (op.t === 'cupd'){
+            const c = state.challenges.find(x => x.id === op.id);
+            if (c) await api('/challenges/' + op.id, {method:'PATCH', body:JSON.stringify(challengePayload(c))});
+          } else if (op.t === 'cdel'){
+            try { await api('/challenges/' + op.id, {method:'DELETE'}); } catch(err){ if (err.status !== 404) throw err; }
+          } else if (op.t === 'tadd'){
+            const a = state.activities.find(x => x.id === op.id);
+            if (a && !a.pid){
+              const sent = JSON.stringify(typePayload(a));
+              const r = await api('/types', {method:'POST', body:sent});
+              a.pid = r.pid;
+              if (JSON.stringify(typePayload(a)) !== sent) state.queue.push({t:'tupd', id:a.id});
+            }
+          } else if (op.t === 'tupd'){
+            const a = state.activities.find(x => x.id === op.id);
+            if (a?.pid) await api('/types/' + a.pid, {method:'PATCH', body:JSON.stringify(typePayload(a))});
           }
-        } else if (op.t === 'upd'){
-          const e = findEntry(op.date, op.id);
-          if (e) await api('/entries/' + op.id, {method:'PATCH', body:JSON.stringify({note:e.note||''})});
-        } else if (op.t === 'del'){
-          try { await api('/entries/' + op.id, {method:'DELETE'}); } catch(err){ if (err.status !== 404) throw err; }
-        } else if (op.t === 'cadd'){
-          const c = state.challenges.find(x => x.id === op.tmp);
-          if (c){
-            const sent = JSON.stringify(challengePayload(c));
-            const r = await api('/challenges', {method:'POST', body:sent});
-            if (!state.challenges.includes(c)) state.queue.push({t:'cdel', id:r.id}); // deleted meanwhile
-            else { c.id = r.id; if (JSON.stringify(challengePayload(c)) !== sent) state.queue.push({t:'cupd', id:r.id}); }
-          }
-        } else if (op.t === 'cupd'){
-          const c = state.challenges.find(x => x.id === op.id);
-          if (c) await api('/challenges/' + op.id, {method:'PATCH', body:JSON.stringify(challengePayload(c))});
-        } else if (op.t === 'cdel'){
-          try { await api('/challenges/' + op.id, {method:'DELETE'}); } catch(err){ if (err.status !== 404) throw err; }
-        }
         } catch(err){ if (err.status !== 400) throw err; } // a request the server will never accept: drop it, don't block the rest
         state.queue.shift(); save();
       }
@@ -369,20 +491,22 @@
     finally { sync.busy = false; renderStatus(); }
   }
 
-  // Notion → tracker: replace the fetched date range with what Notion has (only when nothing is pending)
+  // Notion → tracker: replace what was fetched with what Notion has (only when nothing is pending)
   async function pull(){
     if (!sync.on || sync.busy || state.queue.length) return;
     const {start, end} = gridRange();
-    const back = new Date(today); back.setDate(back.getDate()-62); // enough history for the current streak
+    const back = new Date(today); back.setDate(back.getDate()-62); // enough history for streaks and running challenges
     const from = keyOf(start < back ? start : back), to = keyOf(end > today ? end : today);
     sync.busy = true; renderStatus();
     try {
-      const [{entries}, {challenges}] = await Promise.all([api(`/entries?from=${from}&to=${to}`), api('/challenges')]);
+      const [{entries}, {challenges}, {types}] = await Promise.all([
+        api(`/entries?from=${from}&to=${to}`), api('/challenges'), api('/types')]);
       if (state.queue.length) return; // edited while loading; the next pull refreshes
+      if (types.length && $('tOverlay').hidden) state.activities = types.map(t => ({...t}));
       for (const k of Object.keys(state.entries)) if (k >= from && k <= to) delete state.entries[k];
-      for (const r of entries) (state.entries[r.date] ||= []).push({id:r.id, act:ensureAct(r), note:r.note});
+      for (const r of entries) (state.entries[r.date] ||= []).push({id:r.id, act:ensureAct(r), note:r.note, sub:r.sub||'', km:r.km||null, time:r.time||null});
       if ($('cOverlay').hidden) state.challenges = challenges.filter(r => r.start && r.duration).map(r => ({
-        id:r.id, title:r.title, desc:r.desc, start:r.start, duration:r.duration, unit:r.unit, mode:r.mode, perWeek:r.perWeek,
+        id:r.id, title:r.title, desc:r.desc, start:r.start, duration:r.duration, unit:r.unit, mode:r.mode, perWeek:r.perWeek, color:r.color,
         acts: r.acts.length ? r.acts : r.actNames.map(n => ensureAct({type:n})), // rows made in Notion only have names
       }));
       sync.error = null; sync.last = new Date(); save();
@@ -390,12 +514,12 @@
     } catch(err){ sync.error = err; }
     finally { sync.busy = false; renderStatus(); }
   }
-  // rows typed straight into Notion may use an activity this device doesn't know yet
+  // a workout whose type isn't in the list (deleted, or typed in Notion) still displays: keep a hidden stand-in
   function ensureAct(r){
     const label = (r.type || r.name || '').toLowerCase();
     let a = state.activities.find(x => r.act && x.id === r.act) || state.activities.find(x => x.name.toLowerCase() === label);
     if (!a){
-      a = {id: r.act || 'n_'+uid(), emoji: r.emoji || '⭐', name: r.type || r.name || 'Workout', note:'', color: COLORS[r.color] ? r.color : 'gray'};
+      a = {id: r.act || 'n_'+uid(), emoji: r.emoji || '⭐', name: r.type || r.name || 'Workout', note:'', color: COLORS[r.color] ? r.color : 'gray', subs:[], hidden:true, order:999};
       state.activities.push(a);
     }
     return a.id;
@@ -403,15 +527,16 @@
   async function syncNow(){ await flush(); await pull(); }
 
   // ---------- challenges ----------
-  const challengePayload = c => ({title:c.title, desc:c.desc||'', start:c.start, duration:c.duration, unit:c.unit, mode:c.mode,
-    perWeek:c.perWeek, acts:c.acts||[], actNames:(c.acts||[]).map(id => actOf(id).name)});
-  const parseKey = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); };
+  const CH_COLORS = ['blue','purple','orange','green','pink','red','yellow','brown'];
+  const chColor = c => COLORS[c.color] || COLORS[CH_COLORS[Math.max(0, state.challenges.indexOf(c)) % CH_COLORS.length]];
+  const nextChColor = () => CH_COLORS.find(n => !state.challenges.some(c => c.color === n)) || 'blue';
   function addUnits(d, n, unit){
     const x = new Date(d);
     if (unit === 'months') x.setMonth(x.getMonth()+n); else x.setDate(x.getDate() + (unit === 'weeks' ? 7*n : n));
     return x;
   }
   const fmtDate = d => d.toLocaleDateString(undefined, {day:'numeric', month:'short', ...(d.getFullYear() !== today.getFullYear() ? {year:'numeric'} : {})});
+  const countsFor = (c, k) => (state.entries[k]||[]).some(e => isWorkout(e) && (!c.acts?.length || c.acts.includes(e.act)));
 
   // progress from logged workouts: daily = one segment per day, weekly = one per week (distinct days count)
   function progress(c){
@@ -419,7 +544,7 @@
     const days = Math.max(1, Math.round((end - start) / 864e5));
     const idx = Math.round((today - start) / 864e5); // today's position in the challenge
     const dayAt = i => { const d = new Date(start); d.setDate(start.getDate()+i); return d; };
-    const counts = i => (state.entries[keyOf(dayAt(i))]||[]).some(e => e.act !== 'rest' && (!c.acts?.length || c.acts.includes(e.act)));
+    const counts = i => countsFor(c, keyOf(dayAt(i)));
     const p = {status: idx < 0 ? 'upcoming' : idx >= days ? 'ended' : 'active', days, idx, lastDay: dayAt(days-1), segs: [], got: 0, target: 0};
     if (c.mode === 'weekly'){
       p.total = Math.ceil(days/7);
@@ -451,7 +576,7 @@
     $('challenges').innerHTML = list.map(({c,p}, i) => {
       const done = p.got >= p.target;
       const acts = c.acts?.length
-        ? c.acts.map(id => actOf(id).emoji).join('') + ' ' + (c.acts.length === 1 ? actOf(c.acts[0]).name : `${c.acts.length} types`)
+        ? c.acts.map(id => actOf(id).emoji).join('') + ' ' + (c.acts.length <= 2 ? c.acts.map(id => actOf(id).name).join(' + ') : `${c.acts.length} types`)
         : 'Any workout';
       const freq = c.mode === 'weekly' ? `${c.perWeek}× a week` : 'Every day';
       const meta = done ? '🏆 Completed!'
@@ -462,13 +587,13 @@
       const bar = p.segs.length <= 60
         ? `<div class="segs">${p.segs.map(s => `<i class="${s}"></i>`).join('')}</div>`
         : `<div class="bar"><i style="width:${Math.round(p.pct*100)}%"></i></div>`;
-      return `<button class="ch ${p.status}${done ? ' done' : ''}" data-i="${i}" title="${esc(c.desc || c.title)}">
+      return `<button class="ch ${p.status}${done ? ' done' : ''}" data-i="${i}" style="--cc:${chColor(c)}" title="${esc(c.desc || c.title)}">
         <div class="ch-head"><span class="ch-title">${esc(c.title)}</span><span class="ch-pct">${Math.round(p.pct*100)}%</span></div>
         <div class="ch-sub">${freq} · ${esc(acts)} · until ${fmtDate(p.lastDay)}</div>${bar}<div class="ch-meta">${meta}</div></button>`;
-    }).join('') + `<button class="ch ch-add" id="addChallenge">＋ Add challenge</button>`;
+    }).join('');
   }
 
-  let editing = null, cfActs = [];
+  let editing = null, cfActs = [], cfColor = 'blue';
   function openChallenge(c){
     editing = c || null;
     $('cHead').textContent = c ? 'Edit challenge' : 'New challenge';
@@ -480,23 +605,26 @@
     $('cfMode').value = c?.mode || 'daily';
     $('cfPer').value = c?.perWeek || 3;
     cfActs = [...(c?.acts || [])];
+    cfColor = c ? (c.color || Object.keys(COLORS).find(n => COLORS[n] === chColor(c)) || 'blue') : nextChColor();
     $('cfDelete').hidden = !c;
     renderChallengeForm();
     $('cOverlay').hidden = false;
     $('cfTitle').focus();
   }
-  function closeChallenge(){ $('cOverlay').hidden = true; editing = null; renderChallenges(); }
+  function closeChallenge(){ $('cOverlay').hidden = true; editing = null; render(); }
   function readChallengeForm(){
     const int = (v, lo, hi) => Math.max(lo, Math.min(hi, parseInt(v, 10) || lo));
     return {title:$('cfTitle').value.trim(), desc:$('cfDesc').value.trim(), start:$('cfStart').value,
       duration:int($('cfDur').value, 1, 1000), unit:$('cfUnit').value, mode:$('cfMode').value,
-      perWeek:int($('cfPer').value, 1, 7), acts:[...cfActs]};
+      perWeek:int($('cfPer').value, 1, 7), acts:[...cfActs], color:cfColor};
   }
   function renderChallengeForm(){
     $('cfPerWrap').style.visibility = $('cfMode').value === 'weekly' ? 'visible' : 'hidden';
-    $('cfActs').innerHTML = state.activities.filter(a => a.id !== 'rest').map(a =>
-      `<button type="button" class="act${cfActs.includes(a.id) ? ' on' : ''}" data-act="${a.id}">${a.emoji} ${esc(a.name)}</button>`).join('');
+    const shown = state.activities.filter(a => a.id !== 'rest' && (!a.hidden || cfActs.includes(a.id)));
+    $('cfActs').innerHTML = shown.map(a =>
+      `<button type="button" class="act pick${cfActs.includes(a.id) ? ' on' : ''}" style="--c:${colOf(a.color)}" data-act="${a.id}">${a.emoji} ${esc(a.name)}</button>`).join('');
     $('cfActsHint').textContent = cfActs.length ? '' : 'Nothing selected: any workout counts (rest days never do).';
+    $('cfColors').innerHTML = CH_COLORS.map(n => `<button type="button" class="dot${n === cfColor ? ' on' : ''}" data-color="${n}" style="--d:${COLORS[n]}" aria-label="${n}"></button>`).join('');
     const f = readChallengeForm();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(f.start)){ $('cfPreview').textContent = ''; return; }
     const p = progress(f);
@@ -518,12 +646,12 @@
   // ---------- render ----------
   function render(){
     $('month').textContent = view.toLocaleDateString(undefined,{month:'long',year:'numeric'});
-    const grid = $('grid');
     const dows = [];
     for (let i=0;i<7;i++){ // Monday first
       const d = new Date(2024,0,1+i);
-      dows.push(`<div class="dow">${d.toLocaleDateString(undefined,{weekday:'short'})}</div>`);
+      dows.push(`<div class="dow${i>4 ? ' we' : ''}">${d.toLocaleDateString(undefined,{weekday:'short'})}</div>`);
     }
+    const chs = state.challenges.map(c => ({c, start:c.start, end:keyOf(addUnits(parseKey(c.start), c.duration, c.unit)), col:chColor(c)}));
     const {start, weeks} = gridRange();
     const cells = [];
     for (let i=0;i<weeks*7;i++){
@@ -532,24 +660,27 @@
       const cls = ['day'];
       if (d.getMonth()!==view.getMonth()) cls.push('other');
       if (+d===+today) cls.push('today');
-      if (list.some(isWorkout)) cls.push('has');
-      const shown = list.slice(0,3).map(e=>chip(e)).join('');
+      const first = list.find(isWorkout);
+      if (first) cls.push('has');
+      const shown = list.slice(0,3).map(chip).join('');
       const more = list.length>3 ? `<span class="more">+${list.length-3} more</span>` : '';
-      cells.push(`<button class="${cls.join(' ')}" data-k="${k}" aria-label="${d.toDateString()}, ${list.length} entries"><span class="num">${d.getDate()}</span><div class="chips">${shown}${more}</div></button>`);
+      const bars = chs.filter(x => k >= x.start && k < x.end).slice(0,3)
+        .map(x => `<i class="${countsFor(x.c, k) ? 'hit' : ''}" style="--cc:${x.col}" title="${esc(x.c.title)}"></i>`).join('');
+      cells.push(`<button class="${cls.join(' ')}" data-k="${k}" ${first ? `style="--tint:${colOf(actOf(first.act).color)}"` : ''} aria-label="${d.toDateString()}, ${list.length} entries"><span class="num">${d.getDate()}</span><div class="chips">${shown}${more}</div>${bars ? `<div class="cbars">${bars}</div>` : ''}</button>`);
     }
-    grid.innerHTML = dows.join('') + cells.join('');
+    $('grid').innerHTML = dows.join('') + cells.join('');
     renderStats();
     renderChallenges();
   }
 
   function renderStats(){
     const y=view.getFullYear(), m=view.getMonth(), days=new Date(y,m+1,0).getDate();
-    let active=0, sessions=0, best=0, run=0; const counts={};
+    let active=0, sessions=0, best=0, run=0; const counts={}, kms={};
     for (let d=1; d<=days; d++){
       const k = `${y}-${pad(m+1)}-${pad(d)}`, list=(state.entries[k]||[]).filter(isWorkout);
       if (list.length){ active++; run++; best=Math.max(best,run); } else run=0;
       sessions += list.length;
-      list.forEach(e => counts[e.act]=(counts[e.act]||0)+1);
+      list.forEach(e => { counts[e.act]=(counts[e.act]||0)+1; if (e.km) kms[e.act]=(kms[e.act]||0)+e.km; });
     }
     // current streak counts back from today (or yesterday if today isn't logged yet)
     let streak=0; const c=new Date(today);
@@ -557,10 +688,10 @@
     while (activeOn(keyOf(c))){ streak++; c.setDate(c.getDate()-1); }
     $('sDays').textContent = `${active} / ${days}`;
     $('sSessions').textContent = sessions;
-    $('sStreak').textContent = streak ? `${streak} 🔥` : '0';
+    $('sStreak').textContent = streak;
     $('sBest').textContent = best;
     $('breakdown').innerHTML = Object.entries(counts).sort((a,b)=>b[1]-a[1])
-      .map(([id,n]) => { const a=actOf(id); return `<span class="chip" style="--c:${COLORS[a.color]||COLORS.gray}">${a.emoji} ${esc(a.name)} × ${n}</span>`; }).join('');
+      .map(([id,n]) => { const a=actOf(id); return `<span class="chip" style="--c:${colOf(a.color)}">${a.emoji} ${esc(a.name)} × ${n}${kms[id] ? ` · ${fmtKm(kms[id])} km` : ''}</span>`; }).join('');
   }
 
   function renderStatus(){
@@ -582,23 +713,69 @@
   // ---------- day dialog ----------
   function openDay(k){
     openKey = k;
-    const [y,m,d] = k.split('-').map(Number);
-    $('dTitle').textContent = new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+    $('dTitle').textContent = parseKey(k).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
     renderDay();
     $('overlay').hidden = false;
   }
   function closeDay(){ $('overlay').hidden = true; openKey = null; render(); }
   function renderDay(){
     const list = state.entries[openKey]||[];
-    $('dEntries').innerHTML = list.length ? list.map(e => `
-      <div class="entry" data-id="${e.id}">
-        ${chip({act:e.act,note:''})}
-        <input value="${esc(e.note||'')}" placeholder="Details (distance, time, notes…)" aria-label="Details">
-        <button class="icon del" aria-label="Delete">✕</button>
-      </div>`).join('') : '<div class="empty">Nothing logged yet. Pick a workout below.</div>';
-    $('dActs').innerHTML = state.activities.map(a =>
-      `<button class="act" data-act="${a.id}">${a.emoji} ${esc(a.name)}${a.note?` <small>${esc(a.note)}</small>`:''}</button>`).join('');
+    $('dEntries').innerHTML = list.length ? list.map(e => {
+      const a = actOf(e.act), subs = [...new Set([...(a.subs||[]), ...(e.sub ? [e.sub] : [])])];
+      return `<div class="entry" data-id="${e.id}" style="--c:${colOf(a.color)}">
+        <div class="entry-top">
+          <span class="chip" style="--c:${colOf(a.color)}">${a.emoji}<span class="t">${esc(a.name)}</span></span>
+          <input class="note" value="${esc(e.note||'')}" placeholder="${a.pace ? 'Notes' : 'Details (time, notes…)'}" aria-label="Details">
+          <button class="icon del" aria-label="Delete">✕</button>
+        </div>
+        ${a.pace ? `<div class="entry-run">
+          ${subs.length ? `<select class="sub" aria-label="Type of ${esc(a.name)}"><option value="">—</option>${subs.map(s => `<option${s === e.sub ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>` : ''}
+          <label class="mini"><input class="km" inputmode="decimal" value="${e.km ? fmtKm(e.km) : ''}" placeholder="5"> km</label>
+          <label class="mini"><input class="time" value="${fmtTime(e.time)}" placeholder="28:30"> time</label>
+          <span class="pace">${paceOf(e.time, e.km)}</span>
+        </div>` : ''}
+      </div>`;
+    }).join('') : '<div class="empty">Nothing logged yet. Pick a workout below.</div>';
+    $('dActs').innerHTML = visibleActs().map(a =>
+      `<button class="act" style="--c:${colOf(a.color)}" data-act="${a.id}">${a.emoji} ${esc(a.name)}${a.note?` <small>${esc(a.note)}</small>`:''}</button>`).join('');
   }
+
+  // ---------- workout types editor ----------
+  let emojiFor = null;
+  function openTypes(){ renderTypes(); $('tOverlay').hidden = false; }
+  function closeTypes(){ closeEmoji(); $('tOverlay').hidden = true; if (openKey) renderDay(); render(); }
+  function renderTypes(){
+    $('tList').innerHTML = visibleActs().map(a => `
+      <div class="trow" data-id="${esc(a.id)}" style="--c:${colOf(a.color)}">
+        <div class="trow-main">
+          <button class="emoji-btn" title="Choose emoji">${a.emoji || '⭐'}</button>
+          <input class="field tname" value="${esc(a.name)}" placeholder="Name" aria-label="Name">
+          <button class="icon tdel" title="Delete type" aria-label="Delete type">🗑</button>
+        </div>
+        <div class="dots">${Object.keys(COLORS).map(n => `<button class="dot${n === a.color ? ' on' : ''}" data-color="${n}" style="--d:${COLORS[n]}" aria-label="${n}"></button>`).join('')}</div>
+        <div class="trow-more">
+          <input class="field tnote" value="${esc(a.note||'')}" placeholder="Default details, e.g. 45 min" aria-label="Default details">
+          <label class="check"><input type="checkbox" class="tpace"${a.pace ? ' checked' : ''}> Distance, time &amp; pace</label>
+          <input class="field tsubs" value="${esc((a.subs||[]).join(', '))}" placeholder="Sub-types, comma separated (optional)" aria-label="Sub-types">
+        </div>
+      </div>`).join('');
+  }
+  const typeOfRow = el => { const r = el.closest('.trow'); return r && state.activities.find(a => a.id === r.dataset.id); };
+  function typeChanged(a){ save(); queueOp({t:'tupd', id:a.id}); }
+  function openEmoji(btn, a){
+    emojiFor = a;
+    const pop = $('emojiPop'), r = btn.getBoundingClientRect();
+    pop.hidden = false;
+    pop.style.left = Math.max(8, Math.min(r.left, innerWidth - pop.offsetWidth - 8)) + 'px';
+    pop.style.top = (r.bottom + pop.offsetHeight + 8 < innerHeight ? r.bottom + 6 : Math.max(8, r.top - pop.offsetHeight - 6)) + 'px';
+    $('emojiOther').value = '';
+  }
+  function closeEmoji(){ $('emojiPop').hidden = true; emojiFor = null; }
+  function setEmoji(em){
+    if (!emojiFor || !em) return;
+    emojiFor.emoji = em; typeChanged(emojiFor); closeEmoji(); renderTypes();
+  }
+  $('emojiGrid').innerHTML = EMOJIS.map(e => `<button type="button">${e}</button>`).join('');
 
   // ---------- events ----------
   $('grid').addEventListener('click', e => { const b=e.target.closest('.day'); if (b) openDay(b.dataset.k); });
@@ -611,14 +788,25 @@
   $('dActs').addEventListener('click', e => {
     const b = e.target.closest('.act'); if (!b || !openKey) return;
     const a = actOf(b.dataset.act), id = 'tmp_' + uid();
-    (state.entries[openKey] ||= []).push({id, act:b.dataset.act, note:a.note||''});
+    (state.entries[openKey] ||= []).push({id, act:b.dataset.act, note:a.note||'', sub:a.pace ? (a.subs?.[0] || '') : '', km:null, time:null});
     queueOp({t:'add', date:openKey, tmp:id});
     save(); renderDay();
   });
   $('dEntries').addEventListener('input', e => {
     const row = e.target.closest('.entry'); if (!row) return;
-    const item = (state.entries[openKey]||[]).find(x=>x.id===row.dataset.id);
-    if (item){ item.note = e.target.value; queueOp({t:'upd', date:openKey, id:item.id}); save(); }
+    const item = (state.entries[openKey]||[]).find(x=>x.id===row.dataset.id); if (!item) return;
+    const t = e.target;
+    if (t.classList.contains('note')) item.note = t.value;
+    else if (t.classList.contains('sub')) item.sub = t.value;
+    else if (t.classList.contains('km')){ const v = parseFloat(t.value.replace(',', '.')); item.km = v > 0 ? v : null; }
+    else if (t.classList.contains('time')) item.time = parseTime(t.value);
+    const pace = row.querySelector('.pace'); if (pace) pace.textContent = paceOf(item.time, item.km);
+    queueOp({t:'upd', date:openKey, id:item.id}); save();
+  });
+  $('dEntries').addEventListener('change', e => { // tidy the time once typed: "28.5" → 28:30 is not guessed, "1:5:0" → 1:05:00
+    if (!e.target.classList.contains('time')) return;
+    const item = (state.entries[openKey]||[]).find(x => x.id === e.target.closest('.entry').dataset.id);
+    if (item) e.target.value = fmtTime(item.time);
   });
   $('dEntries').addEventListener('click', e => {
     if (!e.target.closest('.del')) return;
@@ -628,25 +816,58 @@
     if (!state.entries[openKey].length) delete state.entries[openKey];
     save(); renderDay();
   });
-  $('cColor').innerHTML = Object.keys(COLORS).map(c=>`<option value="${c}">${c}</option>`).join('');
-  $('cColor').value = 'blue';
-  $('customForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const name = $('cName').value.trim(); if (!name) return;
-    state.activities.push({id:'c_'+uid(), emoji:$('cEmoji').value.trim()||'⭐', name, note:'', color:$('cColor').value});
-    $('cName').value=''; save(); renderDay();
-  });
   $('dClose').onclick = closeDay;
   $('overlay').addEventListener('click', e => { if (e.target.id==='overlay') closeDay(); });
+  $('dEditTypes').onclick = openTypes;
+  $('typesBtn').onclick = openTypes;
+
+  // types editor
+  $('tList').addEventListener('input', e => {
+    const a = typeOfRow(e.target); if (!a) return;
+    const t = e.target;
+    if (t.classList.contains('tname')) a.name = t.value.trim() || a.name;
+    else if (t.classList.contains('tnote')) a.note = t.value;
+    else if (t.classList.contains('tsubs')) a.subs = t.value.split(',').map(s => s.trim()).filter(Boolean);
+    else if (t.classList.contains('tpace')) a.pace = t.checked;
+    else return;
+    typeChanged(a);
+  });
+  $('tList').addEventListener('click', e => {
+    const a = typeOfRow(e.target); if (!a) return;
+    const dot = e.target.closest('.dot'), del = e.target.closest('.tdel'), em = e.target.closest('.emoji-btn');
+    if (dot){ a.color = dot.dataset.color; typeChanged(a); renderTypes(); }
+    else if (em) openEmoji(em, a);
+    else if (del && confirm(`Delete "${a.name}"? It disappears from the buttons; workouts you already logged keep it.`)){
+      a.hidden = true; typeChanged(a); renderTypes();
+    }
+  });
+  $('tAdd').onclick = () => {
+    const used = new Set(visibleActs().map(a => a.color));
+    const a = {id:'c_'+uid(), emoji:'⭐', name:'New type', note:'', color:Object.keys(COLORS).find(n => !used.has(n)) || 'blue',
+      pace:false, subs:[], hidden:false, order:Math.max(0, ...state.activities.map(x => x.order || 0)) + 1};
+    state.activities.push(a); save(); queueOp({t:'tupd', id:a.id}); renderTypes();
+    const input = document.querySelector(`.trow[data-id="${a.id}"] .tname`); input.focus(); input.select();
+  };
+  $('tClose').onclick = closeTypes;
+  $('tOverlay').addEventListener('click', e => { if (e.target.id === 'tOverlay') closeTypes(); });
+  $('emojiGrid').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setEmoji(b.textContent); });
+  $('emojiOther').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); setEmoji($('emojiOther').value.trim()); } });
+  document.addEventListener('mousedown', e => {
+    if (!$('emojiPop').hidden && !e.target.closest('#emojiPop') && !e.target.closest('.emoji-btn')) closeEmoji();
+  });
+
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    if (!$('cOverlay').hidden) closeChallenge(); else if (openKey) closeDay();
+    if (!$('emojiPop').hidden) closeEmoji();
+    else if (!$('tOverlay').hidden) closeTypes();
+    else if (!$('cOverlay').hidden) closeChallenge();
+    else if (openKey) closeDay();
   });
 
   // challenges
+  $('addChallenge').onclick = () => openChallenge(null);
   $('challenges').addEventListener('click', e => {
-    const b = e.target.closest('.ch'); if (!b) return;
-    openChallenge(b.id === 'addChallenge' ? null : shownChallenges[+b.dataset.i]);
+    const b = e.target.closest('.ch'); if (b) openChallenge(shownChallenges[+b.dataset.i]);
   });
   $('cfActs').addEventListener('click', e => {
     const b = e.target.closest('.act'); if (!b) return;
@@ -654,6 +875,7 @@
     cfActs = cfActs.includes(id) ? cfActs.filter(x => x !== id) : [...cfActs, id];
     renderChallengeForm();
   });
+  $('cfColors').addEventListener('click', e => { const d = e.target.closest('.dot'); if (d){ cfColor = d.dataset.color; renderChallengeForm(); } });
   ['cfStart','cfDur','cfUnit','cfMode','cfPer'].forEach(id => $(id).addEventListener('input', renderChallengeForm));
   $('cForm').addEventListener('submit', e => {
     e.preventDefault();
@@ -703,10 +925,10 @@
       if (sync.on){
         // synced: add the file's workouts to Notion instead of replacing
         const incoming = normalize(data); let n = 0;
-        for (const a of incoming.activities) if (!state.activities.some(x => x.id === a.id)) state.activities.push(a);
         if (!confirm('Add the workouts from this file to your Notion log?')) return;
+        for (const a of incoming.activities) if (!state.activities.some(x => x.id === a.id)){ const na = {...a}; delete na.pid; state.activities.push(na); queueOp({t:'tupd', id:na.id}); }
         for (const [date, list] of Object.entries(incoming.entries)) for (const it of list){
-          const id = 'tmp_' + uid(); (state.entries[date] ||= []).push({id, act:it.act, note:it.note||''});
+          const id = 'tmp_' + uid(); (state.entries[date] ||= []).push({...it, id});
           queueOp({t:'add', date, tmp:id}); n++;
         }
         for (const c of incoming.challenges) if (!state.challenges.some(x => x.id === c.id)){
@@ -726,7 +948,7 @@
 
   // pick up changes made on other devices or directly in Notion
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); });
-  setInterval(() => { if (document.visibilityState === 'visible') syncNow(); }, 60000);
+  setInterval(() => { if (document.visibilityState === 'visible' && document.querySelectorAll('.overlay:not([hidden])').length === 0) syncNow(); }, 60000);
   window.addEventListener('online', syncNow);
 
   applyTheme(); render(); renderStatus(); syncNow();

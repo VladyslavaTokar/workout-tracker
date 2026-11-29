@@ -7,3 +7,5 @@ compatibility_date = "2025-06-01"
 DATABASE_ID = "427a46122a1781a08a83db5fd59d2431"
 # The "Challenges" database (child of the "Workout tracker" page)
 CHALLENGES_DB_ID = "427a46122a1781faa217c01ed19577e2"
+# The "Workout types" database (child of the same page)
+TYPES_DB_ID = "427a46122a1781ec8941e907351498a1"
