@@ -26,7 +26,7 @@
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg);color:var(--text);
     font:14px/1.45 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
-  button,input,select{font:inherit;color:inherit}
+  button,input,select,textarea{font:inherit;color:inherit}
   button{cursor:pointer;background:none;border:0;padding:0}
   .wrap{max-width:980px;margin:0 auto;padding:20px 16px 16px}
 
@@ -48,6 +48,40 @@
   .stat b{display:block;font-size:20px;line-height:1.2}
   .stat span{color:var(--muted);font-size:12px}
   .breakdown{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 14px}
+
+  /* challenges */
+  .challenges{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-bottom:14px}
+  .ch{text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+  .ch:hover{background:var(--hover)}
+  .ch-head{display:flex;align-items:baseline;gap:8px}
+  .ch-title{font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ch-pct{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .ch-sub,.ch-meta{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ch.done .ch-meta{color:#448361;font-weight:600}
+  .ch.upcoming{opacity:.7}
+  .segs{display:flex;gap:2px;height:6px}
+  .segs i{flex:1;border-radius:2px;background:var(--border)}
+  .segs i.hit{background:var(--accent)}
+  .segs i.miss{background:color-mix(in srgb,var(--today) 45%,transparent)}
+  .segs i.now{background:color-mix(in srgb,var(--accent) 35%,transparent);outline:1px solid var(--accent);outline-offset:-1px}
+  .bar{height:6px;border-radius:3px;background:var(--border);overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent)}
+  .ch.done .segs i.hit,.ch.done .bar i{background:#448361}
+  .ch-add{border-style:dashed;align-items:center;justify-content:center;color:var(--muted);background:transparent}
+  .ch-add:not(:only-child){min-height:84px}
+
+  /* challenge form */
+  .form{display:flex;flex-direction:column;gap:12px}
+  .form label,.flabel{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+  .form input,.form textarea,.form select{border:1px solid var(--border);border-radius:6px;padding:6px 8px;background:var(--bg);color:var(--text);font-size:14px;min-width:0;width:100%}
+  .form input:focus,.form textarea:focus,.form select:focus{outline:none;border-color:var(--accent)}
+  .form textarea{resize:vertical;min-height:56px}
+  .row{display:flex;gap:8px} .row>*{flex:1;min-width:0}
+  .act.on{background:color-mix(in srgb,var(--accent) 15%,transparent);border-color:var(--accent)}
+  .hint{font-size:12px;color:var(--muted)}
+  .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.danger{color:var(--today);margin-right:auto}
 
   /* calendar */
   .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--border);border-left:1px solid var(--border);border-radius:8px;overflow:hidden}
@@ -115,6 +149,8 @@
     </div>
   </div>
 
+  <div class="challenges" id="challenges"></div>
+
   <div class="stats">
     <div class="stat"><b id="sDays">0</b><span>active days this month</span></div>
     <div class="stat"><b id="sSessions">0</b><span>sessions this month</span></div>
@@ -148,6 +184,37 @@
       <input class="n" id="cName" placeholder="New activity, e.g. Boxing" required>
       <select id="cColor" aria-label="Color"></select>
       <button class="btn" type="submit">+ Add type</button>
+    </form>
+  </div>
+</div>
+
+<div class="overlay" id="cOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cHead">
+    <header>
+      <h2 id="cHead">New challenge</h2>
+      <button class="icon" id="cClose" aria-label="Close">✕</button>
+    </header>
+    <form class="form" id="cForm">
+      <label>Title<input id="cfTitle" required maxlength="200" placeholder="e.g. Pilates 3× a week"></label>
+      <label>Description<textarea id="cfDesc" placeholder="Why, rules, reward…"></textarea></label>
+      <div class="row">
+        <label>Starts<input type="date" id="cfStart" required></label>
+        <label>Lasts
+          <span class="row"><input type="number" id="cfDur" min="1" max="1000" value="30" required aria-label="Length">
+          <select id="cfUnit" aria-label="Unit"><option value="days">days</option><option value="weeks">weeks</option><option value="months">months</option></select></span>
+        </label>
+      </div>
+      <div class="row">
+        <label>How often<select id="cfMode"><option value="daily">Every day</option><option value="weekly">Times per week</option></select></label>
+        <label id="cfPerWrap">Times per week<input type="number" id="cfPer" min="1" max="7" value="3"></label>
+      </div>
+      <div class="flabel">Which workouts count<div class="acts" id="cfActs"></div><span class="hint" id="cfActsHint"></span></div>
+      <div class="hint" id="cfPreview"></div>
+      <div class="actions">
+        <button type="button" class="btn danger" id="cfDelete">Delete</button>
+        <button type="button" class="btn" id="cfCancel">Cancel</button>
+        <button type="submit" class="btn primary">Save</button>
+      </div>
     </form>
   </div>
 </div>
@@ -189,6 +256,7 @@
       entries: s.entries && typeof s.entries === 'object' ? s.entries : {},
       queue: Array.isArray(s.queue) ? s.queue : [], // changes not yet sent to Notion
       linked: !!s.linked,                            // local data already uploaded to Notion once
+      challenges: Array.isArray(s.challenges) ? s.challenges : [],
     };
   }
   function save(){
@@ -243,9 +311,13 @@
   // local change → queue (the add op reads the entry at send time, so later note edits ride along)
   function queueOp(op){
     if (!sync.on) return;
-    if (op.t === 'upd' && (op.id.startsWith('tmp_') || state.queue.some(q => q.t==='upd' && q.id===op.id))) return;
-    if (op.t === 'del') state.queue = state.queue.filter(q => !(q.t==='upd' && q.id===op.id));
-    if (op.t === 'del' && op.id.startsWith('tmp_')) return; // its add op is dropped at flush (entry gone)
+    // entries: add/upd/del · challenges: cadd/cupd/cdel
+    if ((op.t === 'upd' || op.t === 'cupd') && (op.id.startsWith('tmp_') || state.queue.some(q => q.t===op.t && q.id===op.id))) return;
+    if (op.t === 'del' || op.t === 'cdel'){
+      const updT = op.t === 'del' ? 'upd' : 'cupd';
+      state.queue = state.queue.filter(q => !(q.t===updT && q.id===op.id));
+      if (op.id.startsWith('tmp_')) return; // its add op is dropped at flush (item gone)
+    }
     state.queue.push(op);
     flushSoon();
   }
@@ -275,6 +347,19 @@
           if (e) await api('/entries/' + op.id, {method:'PATCH', body:JSON.stringify({note:e.note||''})});
         } else if (op.t === 'del'){
           try { await api('/entries/' + op.id, {method:'DELETE'}); } catch(err){ if (err.status !== 404) throw err; }
+        } else if (op.t === 'cadd'){
+          const c = state.challenges.find(x => x.id === op.tmp);
+          if (c){
+            const sent = JSON.stringify(challengePayload(c));
+            const r = await api('/challenges', {method:'POST', body:sent});
+            if (!state.challenges.includes(c)) state.queue.push({t:'cdel', id:r.id}); // deleted meanwhile
+            else { c.id = r.id; if (JSON.stringify(challengePayload(c)) !== sent) state.queue.push({t:'cupd', id:r.id}); }
+          }
+        } else if (op.t === 'cupd'){
+          const c = state.challenges.find(x => x.id === op.id);
+          if (c) await api('/challenges/' + op.id, {method:'PATCH', body:JSON.stringify(challengePayload(c))});
+        } else if (op.t === 'cdel'){
+          try { await api('/challenges/' + op.id, {method:'DELETE'}); } catch(err){ if (err.status !== 404) throw err; }
         }
         } catch(err){ if (err.status !== 400) throw err; } // a request the server will never accept: drop it, don't block the rest
         state.queue.shift(); save();
@@ -292,10 +377,14 @@
     const from = keyOf(start < back ? start : back), to = keyOf(end > today ? end : today);
     sync.busy = true; renderStatus();
     try {
-      const {entries} = await api(`/entries?from=${from}&to=${to}`);
+      const [{entries}, {challenges}] = await Promise.all([api(`/entries?from=${from}&to=${to}`), api('/challenges')]);
       if (state.queue.length) return; // edited while loading; the next pull refreshes
       for (const k of Object.keys(state.entries)) if (k >= from && k <= to) delete state.entries[k];
       for (const r of entries) (state.entries[r.date] ||= []).push({id:r.id, act:ensureAct(r), note:r.note});
+      if ($('cOverlay').hidden) state.challenges = challenges.filter(r => r.start && r.duration).map(r => ({
+        id:r.id, title:r.title, desc:r.desc, start:r.start, duration:r.duration, unit:r.unit, mode:r.mode, perWeek:r.perWeek,
+        acts: r.acts.length ? r.acts : r.actNames.map(n => ensureAct({type:n})), // rows made in Notion only have names
+      }));
       sync.error = null; sync.last = new Date(); save();
       render(); if (openKey && !document.activeElement?.closest('.sheet')) renderDay();
     } catch(err){ sync.error = err; }
@@ -312,6 +401,109 @@
     return a.id;
   }
   async function syncNow(){ await flush(); await pull(); }
+
+  // ---------- challenges ----------
+  const challengePayload = c => ({title:c.title, desc:c.desc||'', start:c.start, duration:c.duration, unit:c.unit, mode:c.mode,
+    perWeek:c.perWeek, acts:c.acts||[], actNames:(c.acts||[]).map(id => actOf(id).name)});
+  const parseKey = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); };
+  function addUnits(d, n, unit){
+    const x = new Date(d);
+    if (unit === 'months') x.setMonth(x.getMonth()+n); else x.setDate(x.getDate() + (unit === 'weeks' ? 7*n : n));
+    return x;
+  }
+  const fmtDate = d => d.toLocaleDateString(undefined, {day:'numeric', month:'short', ...(d.getFullYear() !== today.getFullYear() ? {year:'numeric'} : {})});
+
+  // progress from logged workouts: daily = one segment per day, weekly = one per week (distinct days count)
+  function progress(c){
+    const start = parseKey(c.start), end = addUnits(start, c.duration, c.unit); // end is exclusive
+    const days = Math.max(1, Math.round((end - start) / 864e5));
+    const idx = Math.round((today - start) / 864e5); // today's position in the challenge
+    const dayAt = i => { const d = new Date(start); d.setDate(start.getDate()+i); return d; };
+    const counts = i => (state.entries[keyOf(dayAt(i))]||[]).some(e => e.act !== 'rest' && (!c.acts?.length || c.acts.includes(e.act)));
+    const p = {status: idx < 0 ? 'upcoming' : idx >= days ? 'ended' : 'active', days, idx, lastDay: dayAt(days-1), segs: [], got: 0, target: 0};
+    if (c.mode === 'weekly'){
+      p.total = Math.ceil(days/7);
+      for (let w = 0; w < p.total; w++){
+        const from = 7*w, len = Math.min(7, days-from), need = Math.min(c.perWeek, len);
+        let n = 0; for (let i = from; i < from+len; i++) if (counts(i)) n++;
+        p.got += Math.min(n, need); p.target += need;
+        const cur = idx >= from && idx < from+len;
+        p.segs.push(n >= need ? 'hit' : idx >= from+len ? 'miss' : cur ? 'now' : '');
+        if (cur) Object.assign(p, {week: w+1, weekN: n, weekNeed: need});
+      }
+    } else {
+      p.total = days;
+      for (let i = 0; i < days; i++){
+        const hit = counts(i); p.got += hit; p.target++;
+        p.segs.push(hit ? 'hit' : i < idx ? 'miss' : i === idx ? 'now' : '');
+      }
+    }
+    p.pct = p.got / p.target;
+    return p;
+  }
+
+  let shownChallenges = [];
+  function renderChallenges(){
+    const order = {active:0, upcoming:1, ended:2};
+    const list = state.challenges.map(c => ({c, p:progress(c)}))
+      .sort((a,b) => order[a.p.status]-order[b.p.status] || a.c.start.localeCompare(b.c.start));
+    shownChallenges = list.map(x => x.c);
+    $('challenges').innerHTML = list.map(({c,p}, i) => {
+      const done = p.got >= p.target;
+      const acts = c.acts?.length
+        ? c.acts.map(id => actOf(id).emoji).join('') + ' ' + (c.acts.length === 1 ? actOf(c.acts[0]).name : `${c.acts.length} types`)
+        : 'Any workout';
+      const freq = c.mode === 'weekly' ? `${c.perWeek}× a week` : 'Every day';
+      const meta = done ? '🏆 Completed!'
+        : p.status === 'upcoming' ? `Starts ${fmtDate(parseKey(c.start))}`
+        : p.status === 'ended' ? `Ended ${fmtDate(p.lastDay)} · ${p.got}/${p.target}`
+        : c.mode === 'weekly' ? `Week ${p.week} of ${p.total} · ${p.weekN}/${p.weekNeed} this week`
+        : `Day ${p.idx+1} of ${p.total} · ${p.got} done`;
+      const bar = p.segs.length <= 60
+        ? `<div class="segs">${p.segs.map(s => `<i class="${s}"></i>`).join('')}</div>`
+        : `<div class="bar"><i style="width:${Math.round(p.pct*100)}%"></i></div>`;
+      return `<button class="ch ${p.status}${done ? ' done' : ''}" data-i="${i}" title="${esc(c.desc || c.title)}">
+        <div class="ch-head"><span class="ch-title">${esc(c.title)}</span><span class="ch-pct">${Math.round(p.pct*100)}%</span></div>
+        <div class="ch-sub">${freq} · ${esc(acts)} · until ${fmtDate(p.lastDay)}</div>${bar}<div class="ch-meta">${meta}</div></button>`;
+    }).join('') + `<button class="ch ch-add" id="addChallenge">＋ Add challenge</button>`;
+  }
+
+  let editing = null, cfActs = [];
+  function openChallenge(c){
+    editing = c || null;
+    $('cHead').textContent = c ? 'Edit challenge' : 'New challenge';
+    $('cfTitle').value = c?.title || '';
+    $('cfDesc').value = c?.desc || '';
+    $('cfStart').value = c?.start || keyOf(today);
+    $('cfDur').value = c?.duration || 30;
+    $('cfUnit').value = c?.unit || 'days';
+    $('cfMode').value = c?.mode || 'daily';
+    $('cfPer').value = c?.perWeek || 3;
+    cfActs = [...(c?.acts || [])];
+    $('cfDelete').hidden = !c;
+    renderChallengeForm();
+    $('cOverlay').hidden = false;
+    $('cfTitle').focus();
+  }
+  function closeChallenge(){ $('cOverlay').hidden = true; editing = null; renderChallenges(); }
+  function readChallengeForm(){
+    const int = (v, lo, hi) => Math.max(lo, Math.min(hi, parseInt(v, 10) || lo));
+    return {title:$('cfTitle').value.trim(), desc:$('cfDesc').value.trim(), start:$('cfStart').value,
+      duration:int($('cfDur').value, 1, 1000), unit:$('cfUnit').value, mode:$('cfMode').value,
+      perWeek:int($('cfPer').value, 1, 7), acts:[...cfActs]};
+  }
+  function renderChallengeForm(){
+    $('cfPerWrap').style.visibility = $('cfMode').value === 'weekly' ? 'visible' : 'hidden';
+    $('cfActs').innerHTML = state.activities.filter(a => a.id !== 'rest').map(a =>
+      `<button type="button" class="act${cfActs.includes(a.id) ? ' on' : ''}" data-act="${a.id}">${a.emoji} ${esc(a.name)}</button>`).join('');
+    $('cfActsHint').textContent = cfActs.length ? '' : 'Nothing selected: any workout counts (rest days never do).';
+    const f = readChallengeForm();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(f.start)){ $('cfPreview').textContent = ''; return; }
+    const p = progress(f);
+    $('cfPreview').textContent = `Ends ${fmtDate(p.lastDay)} · ` + (f.mode === 'weekly'
+      ? `${p.total} week${p.total>1?'s':''}, ${p.target} workouts in total`
+      : `${p.total} day${p.total>1?'s':''} in a row`);
+  }
 
   // first time this device connects: upload what was logged before sync, so the first pull doesn't hide it
   if (sync.on && !state.linked){
@@ -347,6 +539,7 @@
     }
     grid.innerHTML = dows.join('') + cells.join('');
     renderStats();
+    renderChallenges();
   }
 
   function renderStats(){
@@ -445,7 +638,40 @@
   });
   $('dClose').onclick = closeDay;
   $('overlay').addEventListener('click', e => { if (e.target.id==='overlay') closeDay(); });
-  document.addEventListener('keydown', e => { if (e.key==='Escape' && openKey) closeDay(); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (!$('cOverlay').hidden) closeChallenge(); else if (openKey) closeDay();
+  });
+
+  // challenges
+  $('challenges').addEventListener('click', e => {
+    const b = e.target.closest('.ch'); if (!b) return;
+    openChallenge(b.id === 'addChallenge' ? null : shownChallenges[+b.dataset.i]);
+  });
+  $('cfActs').addEventListener('click', e => {
+    const b = e.target.closest('.act'); if (!b) return;
+    const id = b.dataset.act;
+    cfActs = cfActs.includes(id) ? cfActs.filter(x => x !== id) : [...cfActs, id];
+    renderChallengeForm();
+  });
+  ['cfStart','cfDur','cfUnit','cfMode','cfPer'].forEach(id => $(id).addEventListener('input', renderChallengeForm));
+  $('cForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = readChallengeForm(); if (!f.title || !f.start) return;
+    if (editing){ Object.assign(editing, f); queueOp({t:'cupd', id:editing.id}); }
+    else { const c = {id:'tmp_'+uid(), ...f}; state.challenges.push(c); queueOp({t:'cadd', tmp:c.id}); }
+    save(); closeChallenge();
+  });
+  $('cfDelete').onclick = () => {
+    if (!editing || !confirm(`Delete the challenge "${editing.title}"? Your logged workouts stay.`)) return;
+    const c = editing;
+    state.challenges = state.challenges.filter(x => x !== c);
+    queueOp({t:'cdel', id:c.id});
+    save(); closeChallenge();
+  };
+  $('cfCancel').onclick = closeChallenge;
+  $('cClose').onclick = closeChallenge;
+  $('cOverlay').addEventListener('click', e => { if (e.target.id === 'cOverlay') closeChallenge(); });
 
   // title
   $('title').textContent = state.title;
@@ -482,6 +708,9 @@
         for (const [date, list] of Object.entries(incoming.entries)) for (const it of list){
           const id = 'tmp_' + uid(); (state.entries[date] ||= []).push({id, act:it.act, note:it.note||''});
           queueOp({t:'add', date, tmp:id}); n++;
+        }
+        for (const c of incoming.challenges) if (!state.challenges.some(x => x.id === c.id)){
+          const nc = {...c, id:'tmp_'+uid()}; state.challenges.push(nc); queueOp({t:'cadd', tmp:nc.id});
         }
         save(); render(); alert(`${n} workouts queued for Notion.`);
       } else {
